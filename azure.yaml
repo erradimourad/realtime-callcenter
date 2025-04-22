@@ -1,15 +1,32 @@
-name: ai-agents-as-a-platform
-metadata:
-  template: openai-plugin-fastapi@0.0.1-beta
+# name: ai-agents-as-a-platform
+# metadata:
+#   template: openai-plugin-fastapi@0.0.1-beta
+# hooks:
+#   postprovision:
+#     posix:
+#       shell: sh
+#       continueOnError: false
+#       interactive: true
+#       run: ./azd-hooks/post-provision.sh
+#   postdeploy: # Pull environment variable inline from local device and set in .env file
+#       shell: sh
+#       run: cp .azure/$AZURE_ENV_NAME/.env ./
+# infra:
+#   provider: bicep
 hooks:
   postprovision:
+    run: ./azd-hooks/post-provision.ps1 # Required top-level key
+    windows:
+      shell: pwsh
+      continueOnError: false
+      interactive: true
+      run: ./azd-hooks/post-provision.ps1
     posix:
       shell: sh
       continueOnError: false
       interactive: true
-      run: azd-hooks/post-provision.sh
-  postdeploy: # Pull environment variable inline from local device and set in .env file
-      shell: sh
-      run: cp .azure/$AZURE_ENV_NAME/.env ./
-infra:
-  provider: bicep
+      run: ./azd-hooks/post-provision.sh
+  postdeploy:
+    shell: pwsh
+    run: Copy-Item ".azure/$env:AZURE_ENV_NAME/.env" -Destination "./.env"
+

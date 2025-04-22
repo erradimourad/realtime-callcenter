@@ -12,6 +12,8 @@ from backend.rtmt import RTMiddleTier
 from backend.acs import AcsCaller
 from azure.core.credentials import AzureKeyCredential
 from azure.search.documents.aio import SearchClient
+from azure.eventgrid import EventGridEvent, SystemEventNames
+from azure.core.messaging import CloudEvent          # PATCH A
 
 logging.basicConfig(level=logging.WARNING)
 logger = logging.getLogger("voicerag")
@@ -122,6 +124,74 @@ async def create_app():
         else:
             return web.Response(text="Outbound calling is not configured")
 
+    async def incoming_call_handler(request: web.Request):
+        """
+        Handles incoming call events from Azure Event Grid.
+        """
+        try:
+            events = await request.json()
+            for event_dict in events:
+                event = EventGridEvent.from_dict(event_dict)
+
+                # Handle EventGrid subscription validation
+                if event.event_type == SystemEventNames.EventGridSubscriptionValidationEventName:
+                    validation_code = event.data["validationCode"]
+                    return web.json_response({"validationResponse": validation_code})
+
+                # Handle incoming call
+                elif event.event_type == "Microsoft.Communication.IncomingCall":
+                    event_data = event.data
+                    caller_id = event_data['from']['rawId']
+                    print(f"Incoming call from: {caller_id}")
+
+                    # Generate callback URL for the call
+                    callback_url = acs_callback_path
+
+                    # callback_url = f"{request.url.origin()}/acs/call-events"
+                    # callback_url = f"{request.scheme}://{request.host}/acs/call-events"   # PATCH B
+                    call_connection_id = await caller.handle_incoming_call(event_data, callback_url)
+                    print(f"Call connection ID: {call_connection_id}")
+
+            return web.Response(status=200)
+        except Exception as e:
+            print(f"Error handling incoming call: {e}")
+            return web.Response(status=500, text=str(e))
+
+
+    # Add the call event handler
+    async def call_event_handler(request: web.Request):
+        """
+        Handles call lifecycle events from Azure Communication Services.
+        """
+        try:
+            events = await request.json()
+            for event_dict in events:
+                event = CloudEvent.from_dict(event_dict)
+                call_connection_id = event.data['callConnectionId']
+                print(f"Event received: {event.type} for call connection ID: {call_connection_id}")
+
+                if event.type == "Microsoft.Communication.CallConnected":
+                    # Play a welcome message or start interaction
+                    await caller.play_message(call_connection_id, "Hello! How can I assist you today?", "ChatContext")
+
+                elif event.type == "Microsoft.Communication.RecognizeCompleted":
+                    # Handle speech recognition results
+                    speech_text = event.data.get('speechResult', {}).get('speech', '')
+                    print(f"Recognized speech: {speech_text}")
+                    if speech_text:
+                        # Process the recognized speech and respond
+                        response_text = f"You said: {speech_text}. How can I help further?"
+                        await caller.play_message(call_connection_id, response_text, "ChatContext")
+
+                elif event.type == "Microsoft.Communication.PlayCompleted":
+                    # Handle playback completion
+                    print(f"Playback completed for call connection ID: {call_connection_id}")
+
+            return web.Response(status=200)
+        except Exception as e:
+            print(f"Error handling call event: {e}")
+            return web.Response(status=500, text=str(e))
+
     # Register the routes
     app = web.Application()
     app.router.add_get('/', index)
@@ -130,7 +200,10 @@ async def create_app():
     app.router.add_get("/realtime", websocket_handler)
     app.router.add_get("/realtime-acs", websocket_handler_acs)
     app.router.add_post('/update-voice', update_voice)
-    
+    # new routes   
+    app.router.add_post("/acs/incoming-call", incoming_call_handler)
+    app.router.add_post("/acs/call-events", call_event_handler)
+
     if (caller is not None):
         app.router.add_post("/acs", caller.outbound_call_handler)
 
@@ -138,5 +211,5 @@ async def create_app():
 
 if __name__ == "__main__":
     host = os.environ.get("HOST", "localhost")
-    port = int(os.environ.get("PORT", 8765))
+    port = int(os.environ.get("PORT", 8000)) #changed default from 8765
     web.run_app(create_app(), host=host, port=port, access_log=None)
