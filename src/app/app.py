@@ -15,6 +15,8 @@ from azure.search.documents.aio import SearchClient
 from azure.eventgrid import EventGridEvent, SystemEventNames
 from azure.core.messaging import CloudEvent          # PATCH A
 
+from backend.tools.flightinfo.flight_info import flight_info_tool   # NEW flight
+
 logging.basicConfig(level=logging.WARNING)
 logger = logging.getLogger("voicerag")
 
@@ -86,7 +88,8 @@ async def create_app():
     if search_client is not None and search_semantic_configuration is not None:
         rtmt.tools["search"] = search_tool(search_client, search_semantic_configuration)
         rtmt.tools["report_grounding"] = report_grounding_tool(search_client)
-
+        
+    rtmt.tools["get_flight_status"] = flight_info_tool()
     # Define the WebSocket handler for the Web Frontend
     async def websocket_handler(request: web.Request):
         ws = web.WebSocketResponse()
