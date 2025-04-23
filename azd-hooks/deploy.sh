@@ -118,8 +118,12 @@ az containerapp update --name $ACA_NAME --resource-group $RESOURCE_GROUP \
 --set-env-vars ACS_CALLBACK_PATH="https://$CONTAINER_APP_HOSTNAME/acs" \
                ACS_MEDIA_STREAMING_WEBSOCKET_PATH="wss://$CONTAINER_APP_HOSTNAME/realtime-acs" \
                AZURE_SEARCH_API_KEY="$AZURE_SEARCH_API_KEY" AZURE_SEARCH_INDEX="$AZURE_SEARCH_INDEX_NAME"  \
-               AZURE_SEARCH_SEMANTIC_CONFIGURATION="$AZURE_SEARCH_SEMANTIC_CONFIGURATION"
+               AZURE_SEARCH_SEMANTIC_CONFIGURATION="$AZURE_SEARCH_SEMANTIC_CONFIGURATION" \
+               FLIGHTRADAR24_API_KEY="$FLIGHTRADAR24_API_KEY" \
+               SUPPORT_LOGIC_APP_URL="$SUPPORT_LOGIC_APP_URL"
 
+# 01965d2d-2e75-7074-bbcc-e90e34fb8648|K3RCKszoVNNM9otB4CqgDjBljv6k3z7sQY3Yr4oFdbef1036
+# https://prod-31.swedencentral.logic.azure.com:443/workflows/91481740666c42eebb1381b7dd474f2f/triggers/When_a_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_a_HTTP_request_is_received%2Frun&sv=1.0&sig=ybp2mqJUZ7xXEaJ1gfjxCOmpkgHTINHsJ7DPy4BpjN0
 # Configuration of Azure AI search index
 echo "Executing upload_data.sh to upload documents to Azure blob storage"
 SCRIPT_DIR=$(dirname "$0")

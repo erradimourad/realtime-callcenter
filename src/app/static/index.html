@@ -3,30 +3,42 @@
   <head>
     <meta charset="UTF-8" />
     <title>Azure Call Center Agent</title>
-    <!-- Include Pico.css -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css" />
+    <!-- Pico.css -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css"
+    />
     <!-- Custom Styles -->
     <link rel="stylesheet" href="/static/style.css" />
-    <!-- Import Google Font -->
+    <!-- Google Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Use a modern sans-serif font -->
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" />
+    <link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
   </head>
-
   <body>
-    <div class="flex-container">
-      <div class="titles-container">
-        <!-- Title -->
-        <h1>Realtime Call Center Agent</h1>
-        <h2>Talk to your agent</h2>
+    <!-- Header with logo and title -->
+    <header class="header-container">
+      <div class="logo-container">
+        <img src="/static/hayya-logo.svg" alt="Hayya Logo" />
       </div>
-    </div>
+      <h1 class="main-title">Multi-channel Agentic Real-time Support</h1>
+      <button id="configButton" class="config-button">Config</button>
+    </header>
 
-    <div class="sidebar" id="sidebar">
+    <!-- Configuration Sidebar -->
+    <aside class="sidebar" id="sidebar">
       <h2>Configuration</h2>
       <div class="dropdown-container">
-        <label for="themeSelect">Choose a voice before launching the conversation:</label>
+        <label for="themeSelect"
+          >Choose a voice before launching the conversation:</label
+        >
         <select id="themeSelect" name="themeSelect">
           <option value="alloy">Alloy</option>
           <option value="ash">Ash</option>
@@ -36,47 +48,63 @@
           <option value="sage">Sage</option>
         </select>
       </div>
-    </div>
-    <button id="configButton">Config</button>
-    <!-- Main Container -->
+    </aside>
+
+    <!-- Main content: controls on left, chat iframe on right -->
     <div class="main-container">
       <main class="container">
-        <article id="1" class="side-by-side">
-          <h3>In your browser</h3>
-          <button id="toggleButton" class="black-button">Start Conversation</button>
-          <div id="statusMessage"></div>
-          <pre id="report"></pre>
-        </article>
-        <div class="separator"></div>
-        <article id="2" class="side-by-side">
-          <h3>On your phone</h3>
-          <form onsubmit="event.preventDefault();">
-            <input type="text" id="phonenumber" placeholder="Enter phone number e.g. +49123456789" />
-            <button id="callButton" class="black-button">Call my phone</button>
-          </form>
-          <div id="statusMessage"></div>
-          <pre id="report"></pre>
-        </article>
+        <div class="controls-panel">
+          <article class="control-box">
+            <h3>On your phone</h3>
+            <form onsubmit="event.preventDefault();">
+              <input
+                type="text"
+                id="phonenumber"
+                placeholder="Enter phone number e.g. +49123456789"
+              />
+              <button id="callButton" class="action-button">
+                Call my phone
+              </button>
+            </form>
+          </article>
+          <article class="control-box">
+            <h3>In your browser</h3>
+            <button id="toggleButton" class="action-button">
+              Start Conversation
+            </button>
+            <div id="statusMessage"></div>
+            <pre id="report"></pre>
+          </article>
+        </div>
+
+        <div class="vertical-separator"></div>
+
+        <div class="chat-panel">
+          <iframe
+            id="chatFrame"
+            src="https://dev-ui-2q2jxbmtuxbjk.thankfuldune-d9d79672.swedencentral.azurecontainerapps.io/"
+            title="Embedded Chat Interface"
+            loading="eager"
+          ></iframe>
+        </div>
       </main>
     </div>
 
     <script src="/static/app.js"></script>
     <script>
-      document.addEventListener('DOMContentLoaded', function () {
-        const themeSelect = document.getElementById('themeSelect');
+      document.addEventListener("DOMContentLoaded", () => {
+        const themeSelect = document.getElementById("themeSelect");
+        themeSelect.addEventListener("change", () =>
+          updateVoiceOnServer(themeSelect.value)
+        );
 
-        themeSelect.addEventListener('change', function () {
-          const selectedVoice = themeSelect.value;
-          updateVoiceOnServer(selectedVoice);
-        });
-
-        const configButton = document.getElementById('configButton');
-        const sidebar = document.getElementById('sidebar');
-
-        configButton.addEventListener('click', () => {
-          const isVisible = sidebar.style.display === 'none' || sidebar.style.display === '';
-          sidebar.style.display = isVisible ? 'block' : 'none';
-          document.body.classList.toggle('sidebar-visible', isVisible);
+        const configButton = document.getElementById("configButton");
+        const sidebar = document.getElementById("sidebar");
+        configButton.addEventListener("click", () => {
+          const show =
+            sidebar.style.display === "" || sidebar.style.display === "none";
+          sidebar.style.display = show ? "block" : "none";
+          document.body.classList.toggle("sidebar-visible", show);
         });
       });
     </script>

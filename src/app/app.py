@@ -16,6 +16,9 @@ from azure.eventgrid import EventGridEvent, SystemEventNames
 from azure.core.messaging import CloudEvent          # PATCH A
 
 from backend.tools.flightinfo.flight_info import flight_info_tool   # NEW flight
+from backend.tools.supportticket.support_ticket import support_ticket_tool  # NEW support ticket
+
+import uuid
 
 logging.basicConfig(level=logging.WARNING)
 logger = logging.getLogger("voicerag")
@@ -88,10 +91,13 @@ async def create_app():
     if search_client is not None and search_semantic_configuration is not None:
         rtmt.tools["search"] = search_tool(search_client, search_semantic_configuration)
         rtmt.tools["report_grounding"] = report_grounding_tool(search_client)
-        
+
     rtmt.tools["get_flight_status"] = flight_info_tool()
+    rtmt.tools["create_support_ticket"]= support_ticket_tool()
     # Define the WebSocket handler for the Web Frontend
     async def websocket_handler(request: web.Request):
+        session_id = str(uuid.uuid4())
+        os.environ["SUPPORT_DEFAULT_PHONE_NUMBER"] = session_id
         ws = web.WebSocketResponse()
         await ws.prepare(request)
         await rtmt.forward_messages(ws, False)
@@ -145,6 +151,7 @@ async def create_app():
                 elif event.event_type == "Microsoft.Communication.IncomingCall":
                     event_data = event.data
                     caller_id = event_data['from']['rawId']
+                    os.environ["SUPPORT_DEFAULT_PHONE_NUMBER"] = caller_id
                     print(f"Incoming call from: {caller_id}")
 
                     # Generate callback URL for the call
