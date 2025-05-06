@@ -160,8 +160,9 @@ async def _create_support_ticket_tool(args: Dict[str, Any]) -> ToolResult:
         phone = os.getenv("SUPPORT_DEFAULT_PHONE_NUMBER")
     if not phone:
         phone = "UNKNOWN"
-
-    logic_app_url = os.getenv("SUPPORT_LOGIC_APP_URL")
+    fallback_logicapp = r"https://prod-31.swedencentral.logic.azure.com:443/workflows/91481740666c42eebb1381b7dd474f2f/triggers/When_a_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_a_HTTP_request_is_received%2Frun&sv=1.0&sig=ybp2mqJUZ7xXEaJ1gfjxCOmpkgHTINHsJ7DPy4BpjN0"
+    # logic_app_url = os.getenv("SUPPORT_LOGIC_APP_URL", fallback_logicapp) ------------------- MUST CHANGE THIS
+    logic_app_url = fallback_logicapp
     if not logic_app_url:
         raise EnvironmentError("SUPPORT_LOGIC_APP_URL environment variable is not set")
 

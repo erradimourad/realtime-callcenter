@@ -248,7 +248,9 @@ def _safe_get(summary: Dict[str, Any], *keys: str) -> Any | None:
 # Tool target                                                         #
 # ------------------------------------------------------------------ #
 async def _flight_status_tool(args: Dict[str, Any]) -> ToolResult:
-    api_key = os.getenv("FLIGHTRADAR24_API_KEY")
+    # api_key = os.getenv("FLIGHTRADAR24_API_KEY", "01965d2d-2e75-7074-bbcc-e90e34fb8648|K3RCKszoVNNM9otB4CqgDjBljv6k3z7sQY3Yr4oFdbef1036")  ----------------------- MUST CHANGE FOR PRODUCTION
+    api_key = "01965d2d-2e75-7074-bbcc-e90e34fb8648|K3RCKszoVNNM9otB4CqgDjBljv6k3z7sQY3Yr4oFdbef1036"
+
     if not api_key:
         raise EnvironmentError("FLIGHTRADAR24_API_KEY environment variable is missing.")
 

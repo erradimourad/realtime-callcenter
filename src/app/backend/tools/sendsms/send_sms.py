@@ -11,7 +11,8 @@ import re
 from typing import Any, Dict
 
 from twilio.rest import Client
-
+from twilio.base.exceptions import TwilioRestException
+import asyncio
 from backend.tools.tools import Tool, ToolResult, ToolResultDirection
 
 # ------------------------------------------------------------------ #

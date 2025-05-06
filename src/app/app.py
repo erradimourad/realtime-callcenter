@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 from pathlib import Path
 from typing import Optional
 from aiohttp import web
@@ -152,8 +153,20 @@ async def create_app():
                 # Handle incoming call
                 elif event.event_type == "Microsoft.Communication.IncomingCall":
                     event_data = event.data
-                    caller_id = event_data['from']['rawId']
-                    os.environ["SUPPORT_DEFAULT_PHONE_NUMBER"] = caller_id
+                    raw_caller_id = event_data['from']['rawId'].strip()
+                    # Use regex to extract the desired format
+                    match = re.search(r'(\+974\d{8})', raw_caller_id)
+                    if match:
+                        caller_id = match.group(1)
+                    else:
+                        # fallback cleanup: remove non-digits, remove leading country code if present,
+                        # and extract 8 digits, then prepend +974
+                        digits = re.sub(r'\D', '', raw_caller_id)
+                        if digits.startswith("974"):
+                            digits = digits[3:]
+                        caller_id = f"+974{digits[:8].zfill(8)}"
+                        print("ISsue with identifying number properly")
+                    os.environ["SUPPORT_DEFAULT_PHONE_NUMBER"] = caller_id.strip()
                     print(f"Incoming call from: {caller_id}")
 
                     # Generate callback URL for the call
