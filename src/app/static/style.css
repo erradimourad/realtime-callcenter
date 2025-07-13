@@ -7,7 +7,7 @@ body {
   margin: 0;
   padding: 0;
   font-family: "Open Sans", Arial, sans-serif;
-  background: linear-gradient(to bottom, #FFFFFF, #003e51);
+  background: linear-gradient(to bottom, #415E36, #7CB367);
   color: #fff;
 }
 
@@ -25,14 +25,14 @@ body {
 .main-title {
   margin: 0 1rem;
   font-size: 1.75rem;
-  color: #0A4658;
+  color: #fff;
   flex: 1;
   text-align: left;
 }
 .config-button {
   background: transparent;
-  border: 2px solid #2dccd3;
-  color: #2dccd3;
+  border: 2px solid #2B2B2B;
+  color: #171717;
   padding: 0.5rem 1rem;
   cursor: pointer;
   font-size: 0.9rem;
@@ -51,7 +51,7 @@ body {
   right: 0;
   width: 20rem;
   height: 100%;
-  background: #000f33;
+  background: #7CB367;
   padding: 2rem;
   box-shadow: -2px 0 5px rgba(0, 0, 0, 0.5);
   color: #9ce2e6;
@@ -62,7 +62,7 @@ body {
 }
 .dropdown-container label,
 .dropdown-container select {
-  color: #2dccd3;
+  color: #424242;
   margin-top: 1rem;
   display: block;
 }
@@ -71,7 +71,7 @@ body {
   padding: 0.5rem;
   background: #424242;
   border: none;
-  color: #fff;
+  color: #0A0A0A;
 }
 
 /* ----------------------------------------
@@ -105,7 +105,7 @@ main.container {
 }
 .control-box h3 {
   margin-top: 0;
-  color: #2dccd3;
+  color: #7CB367;
 }
 
 /* Action buttons */
@@ -115,8 +115,8 @@ main.container {
   padding: 0.75rem;
   margin-top: 1rem;
   font-size: 1rem;
-  background: #2dccd3;
-  color: #000f33;
+  background: #192415;
+  color: #fff;
   border: none;
   border-radius: 5px;
   cursor: pointer;
@@ -140,7 +140,7 @@ input[type="text"] {
 /* Status & Report */
 #statusMessage {
   margin-top: 1rem;
-  color: #2dccd3;
+  color: #0C120A;
 }
 #report {
   margin-top: 1rem;
@@ -157,7 +157,7 @@ input[type="text"] {
 /* Separator */
 .vertical-separator {
   width: 2px;
-  background: #2dccd3;
+  background: #0C120A;
   margin: 1rem;
 }
 

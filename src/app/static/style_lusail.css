@@ -1,0 +1,175 @@
+/* ----------------------------------------
+   Global & Background
+---------------------------------------- */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: "Open Sans", Arial, sans-serif;
+  background: linear-gradient(to bottom, #FFFFFF, #003e51);
+  color: #fff;
+}
+
+/* ----------------------------------------
+   Header (logo + title + config button)
+---------------------------------------- */
+.header-container {
+  display: flex;
+  align-items: center;
+  padding: 1rem 2rem;
+}
+.logo-container img {
+  height: 50px;
+}
+.main-title {
+  margin: 0 1rem;
+  font-size: 1.75rem;
+  color: #0A4658;
+  flex: 1;
+  text-align: left;
+}
+.config-button {
+  background: transparent;
+  border: 2px solid #2dccd3;
+  color: #2dccd3;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.config-button:hover {
+  background: rgba(222, 208, 100, 0.2);
+}
+
+/* ----------------------------------------
+   Sidebar
+---------------------------------------- */
+.sidebar {
+  display: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 20rem;
+  height: 100%;
+  background: #000f33;
+  padding: 2rem;
+  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.5);
+  color: #9ce2e6;
+  z-index: 999;
+}
+.sidebar h2 {
+  margin-top: 0;
+}
+.dropdown-container label,
+.dropdown-container select {
+  color: #2dccd3;
+  margin-top: 1rem;
+  display: block;
+}
+.dropdown-container select {
+  width: 100%;
+  padding: 0.5rem;
+  background: #424242;
+  border: none;
+  color: #fff;
+}
+
+/* ----------------------------------------
+   Main layout (bottom half)
+---------------------------------------- */
+.main-container {
+  position: absolute;
+  top: 5rem; /* just below header */
+  bottom: 0;
+  width: 100%;
+}
+main.container {
+  display: flex;
+  height: 100%;
+}
+
+/* Controls panel (~30%) */
+.controls-panel {
+  flex: 0 0 30%;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  box-sizing: border-box;
+}
+.control-box {
+  background: #424242;
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  text-align: left;
+}
+.control-box h3 {
+  margin-top: 0;
+  color: #2dccd3;
+}
+
+/* Action buttons */
+.action-button {
+  display: block;
+  width: 100%;
+  padding: 0.75rem;
+  margin-top: 1rem;
+  font-size: 1rem;
+  background: #2dccd3;
+  color: #000f33;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.action-button:hover {
+  opacity: 0.9;
+}
+
+/* Input field */
+input[type="text"] {
+  width: 100%;
+  padding: 0.75rem;
+  font-size: 1rem;
+  border: none;
+  border-radius: 5px;
+  background: #212121;
+  color: #fff;
+  box-sizing: border-box;
+}
+
+/* Status & Report */
+#statusMessage {
+  margin-top: 1rem;
+  color: #2dccd3;
+}
+#report {
+  margin-top: 1rem;
+  background: #000f33;
+  color: #fff;
+  padding: 1rem;
+  border-radius: 5px;
+  display: none;
+}
+#report:not(:empty) {
+  display: block;
+}
+
+/* Separator */
+.vertical-separator {
+  width: 2px;
+  background: #2dccd3;
+  margin: 1rem;
+}
+
+/* Chat panel (~70%) */
+.chat-panel {
+  flex: 1;
+  padding: 1rem;
+  box-sizing: border-box;
+}
+.chat-panel iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 10px;
+}
