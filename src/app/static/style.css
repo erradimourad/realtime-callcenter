@@ -1,44 +1,60 @@
 /* ----------------------------------------
    Global & Background
 ---------------------------------------- */
+* {
+  font-family: "Rubik", Arial, sans-serif !important;
+}
+
 html,
 body {
-  height: 100%;
+  height: 100vh;
   margin: 0;
   padding: 0;
-  font-family: "Open Sans", Arial, sans-serif;
-  background: linear-gradient(to bottom, #415E36, #7CB367);
+  font-family: "Rubik", Arial, sans-serif;
+  background: linear-gradient(to bottom, #13509A, #42B288);
   color: #fff;
+  overflow: hidden;
 }
 
 /* ----------------------------------------
-   Header (logo + title + config button)
+   Header (config button only)
 ---------------------------------------- */
 .header-container {
   display: flex;
   align-items: center;
-  padding: 1rem 2rem;
-}
-.logo-container img {
-  height: 50px;
-}
-.main-title {
-  margin: 0 1rem;
-  font-size: 1.75rem;
-  color: #fff;
-  flex: 1;
-  text-align: left;
+  justify-content: flex-end;
+  padding: 0.5rem 1rem;
+  height: 3rem;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
 }
 .config-button {
-  background: transparent;
-  border: 2px solid #2B2B2B;
-  color: #171717;
-  padding: 0.5rem 1rem;
-  cursor: pointer;
-  font-size: 0.9rem;
+  display: none !important;
 }
-.config-button:hover {
-  background: rgba(222, 208, 100, 0.2);
+
+/* ----------------------------------------
+   Control Header (logo + title in control box)
+---------------------------------------- */
+.control-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #5a5a5a;
+}
+.control-header .logo-container img {
+  height: 40px;
+  margin-right: 0.75rem;
+}
+.control-title {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #42B288;
+  flex: 1;
+  text-align: left;
 }
 
 /* ----------------------------------------
@@ -62,50 +78,59 @@ body {
 }
 .dropdown-container label,
 .dropdown-container select {
-  color: #424242;
+  color: #212121;
   margin-top: 1rem;
   display: block;
 }
 .dropdown-container select {
   width: 100%;
   padding: 0.5rem;
-  background: #424242;
+  background: #212121;
   border: none;
   color: #0A0A0A;
 }
 
 /* ----------------------------------------
-   Main layout (bottom half)
+   Main layout (1rem from absolute left edge)
 ---------------------------------------- */
 .main-container {
-  position: absolute;
-  top: 5rem; /* just below header */
-  bottom: 0;
-  width: 100%;
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  right: 0;
+  bottom: 1rem;
+  display: flex;
 }
 main.container {
   display: flex;
   height: 100%;
+  width: 100%;
+  gap: 1rem;
+  align-items: stretch;
 }
 
-/* Controls panel (~30%) */
+/* Controls panel (reduced width) */
 .controls-panel {
-  flex: 0 0 30%;
+  width: 17.5rem;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  padding: 1rem;
-  box-sizing: border-box;
 }
 .control-box {
-  background: #424242;
+  background: #212121;
   border-radius: 10px;
-  padding: 1.5rem;
-  margin-bottom: 1rem;
+  padding: 1rem;
   text-align: left;
+  font-size: 0.85rem;
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
 .control-box h3 {
   margin-top: 0;
   color: #7CB367;
+  font-size: 1rem;
 }
 
 /* Action buttons */
@@ -115,7 +140,7 @@ main.container {
   padding: 0.75rem;
   margin-top: 1rem;
   font-size: 1rem;
-  background: #192415;
+  background: linear-gradient(to bottom, #13509A, #42B288);
   color: #fff;
   border: none;
   border-radius: 5px;
@@ -154,22 +179,80 @@ input[type="text"] {
   display: block;
 }
 
-/* Separator */
-.vertical-separator {
-  width: 2px;
-  background: #0C120A;
-  margin: 1rem;
-}
-
-/* Chat panel (~70%) */
+/* Chat panel (fills remaining space) */
 .chat-panel {
   flex: 1;
-  padding: 1rem;
-  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
 }
 .chat-panel iframe {
   width: 100%;
   height: 100%;
   border: none;
   border-radius: 10px;
+  flex: 1;
+}
+
+/* ----------------------------------------
+   Agents Section
+---------------------------------------- */
+.agents-section {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #5a5a5a;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.agents-section h4 {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+  color: #42B288;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.agents-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.agent-item {
+  position: relative;
+  padding: 0.4rem;
+  background: rgba(124, 179, 103, 0.1);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  font-size: 0.75rem;
+}
+
+.agent-item:hover {
+  background: rgba(124, 179, 103, 0.2);
+}
+
+/* Tooltip styles - using data-tooltip attribute */
+.agent-item[data-tooltip]:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 8px;
+  background: #2c2c2c;
+  color: #fff;
+  padding: 0.6rem;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  line-height: 1.3;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+  text-align: left;
+  white-space: nowrap;
+  min-width: 200px;
 }

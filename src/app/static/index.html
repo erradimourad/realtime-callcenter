@@ -2,7 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Fundraising interview</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QE Onboarding</title>
     <!-- Pico.css -->
     <link
       rel="stylesheet"
@@ -18,17 +19,13 @@
       crossorigin
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>
   <body>
-    <!-- Header with logo and title -->
+    <!-- Header with config button only -->
     <header class="header-container">
-      <div class="logo-container">
-        <img src="/static/logolo.png" alt="Lusail Logo" />
-      </div>
-      <h1 class="main-title">eFino AI Fundraising Interview </h1>
       <button id="configButton" class="config-button">Config</button>
     </header>
 
@@ -55,29 +52,53 @@
       <main class="container">
         <div class="controls-panel">
           <article class="control-box">
-            <h3>On your phone</h3>
-            <form onsubmit="event.preventDefault();">
-              <input
-                type="text"
-                id="phonenumber"
-                placeholder="Enter phone number e.g. +97443456789"
-              />
-              <button id="callButton" class="action-button">
-                Call my phone
-              </button>
-            </form>
-          </article>
-          <article class="control-box">
-            <h3>In your browser</h3>
+            <div class="control-header">
+              <div class="logo-container">
+                <img src="/static/qe-droplet.png" alt="QE Logo" />
+              </div>
+              <h1 class="control-title">QE Onboarding Portal</h1>
+            </div>
+            <!-- <h3>In your browser</h3> -->
             <button id="toggleButton" class="action-button">
-              Start Conversation
+              Start your Onboarding Experience
             </button>
             <div id="statusMessage"></div>
             <pre id="report"></pre>
+            
+            <div class="agents-section">
+              <h4>Active Agents</h4>
+              <div class="agents-list">
+                <div class="agent-item" data-tooltip="Role: Central orchestrator and single source of truth for all routing decisions. Purpose: Routes conversations to appropriate specialist agents based on the user's needs">
+                  🧠 Planner Agent
+                </div>
+                <div class="agent-item" data-tooltip="Role: Q-Enertech company information specialist. Purpose: Provides general information about Q-Enertech company">
+                  🏢 All About QE Agent
+                </div>
+                <div class="agent-item" data-tooltip="Role: Corporate affairs and business-related queries. Purpose: Handles corporate-level questions and business processes">
+                  🏢 Corporate Specialist
+                </div>
+                <div class="agent-item" data-tooltip="Role: Downstream technical specialist. Purpose: Handles downstream technical processes and issues">
+                  ⛽ Downstream Specialist
+                </div>
+                <div class="agent-item" data-tooltip="Role: Upstream technical specialist. Purpose: Handles upstream technical processes and issues">
+                  🏗️ Upstream Specialist
+                </div>
+                <div class="agent-item" data-tooltip="Role: IT onboarding specialist. Purpose: Helps with IT setup, laptop configuration, account creation, and technical onboarding tasks">
+                  💻 IT Onboarding Agent
+                </div>
+                <div class="agent-item" data-tooltip="Role: General onboarding specialist. Purpose: Handles general onboarding processes beyond IT-specific tasks">
+                  📝 Onboarding General
+                </div>
+                <div class="agent-item" data-tooltip="Role: Out-of-office and work-life balance specialist. Purpose: Handles OOO policies, work-life balance questions">
+                  🏖️ OOO-Life Agent
+                </div>
+                <div class="agent-item" data-tooltip="Role: Support ticket management. Purpose: Creates and manages support tickets, sends information to QE Onboarding support system">
+                  🎫 Ticket Agent
+                </div>
+              </div>
+            </div>
           </article>
         </div>
-
-        <div class="vertical-separator"></div>
 
         <div class="chat-panel">
           <iframe
