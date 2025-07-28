@@ -7,7 +7,7 @@
 }
 
 :root {
-  --panel-radius: 12px;       /* one place to change the corner radius */
+  --panel-radius: 12px;   /* single place to change the corner radius */
 }
 
 html,
@@ -37,12 +37,10 @@ body {
   right: 0;
   z-index: 1000;
 }
-.config-button {
-  display: none !important;
-}
+.config-button { display: none !important; }
 
 /* ----------------------------------------
-   Control Header (logo + title in control box)
+   Control Header (logo + title)
 ---------------------------------------- */
 .control-header {
   display: flex;
@@ -51,21 +49,12 @@ body {
   padding-bottom: 1rem;
   border-bottom: 1px solid #5a5a5a;
 }
-.control-header .logo-container img {
-  height: 40px;
-  margin-right: 0.75rem;
-}
-.control-title {
-  margin: 0;
-  font-size: 1.2rem;
-  color: #42B288;
-  flex: 1;
-  text-align: left;
-}
+.control-header .logo-container img { height: 40px; margin-right: 0.75rem; }
+.control-title  { margin: 0; font-size: 1.2rem; color: #42B288; flex: 1; }
 
-/* ----------------------------------------
-   Sidebar
----------------------------------------- */
+ /* ----------------------------------------
+    Sidebar
+ ---------------------------------------- */
 .sidebar {
   display: none;
   position: fixed;
@@ -75,23 +64,19 @@ body {
   height: 100%;
   background: #7CB367;
   padding: 2rem;
-  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.5);
+  box-shadow: -2px 0 5px rgba(0,0,0,0.5);
   color: #9ce2e6;
   z-index: 999;
 }
-.sidebar h2 {
-  margin-top: 0;
-}
+.sidebar h2 { margin-top: 0; }
 .dropdown-container label,
 .dropdown-container select {
   color: #212121;
-  height: 100%;
   margin-top: 1rem;
   display: block;
 }
 .dropdown-container select {
   width: 100%;
-  height: 100%;
   padding: 0.5rem;
   background: #212121;
   border: none;
@@ -99,80 +84,86 @@ body {
 }
 
 /* ----------------------------------------
-   Main layout
-   - remove Pico's .container max-width
-   - use smaller side gutters so the chat panel gains width
+   Main layout (override Pico’s .container)
 ---------------------------------------- */
-.main-container {
+.main-container  {
   position: fixed;
-  top: 1rem;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 1rem 0 0 0;          /* top:1rem; right/bottom/left:0 */
   display: flex;
   overflow: hidden;
 }
 
 main.container {
   display: flex;
-  height: 100%;
   width: 100%;
+  height: 100%;
   gap: 1rem;
   align-items: stretch;
   overflow: hidden;
 
-  /* override Pico */
-  max-width: none;               /* no 72rem cap */
-  margin: 0;                     /* no centering gap */
-  padding-inline: 3rem;       /* ≈ half the old side gutters */
+  max-width: none;            /* remove Pico width cap */
+  margin: 0;
+  padding-inline: 3rem;       /* side gutters */
 }
 
 /* ----------------------------------------
-   Controls panel (fixed width)
+   Controls panel
 ---------------------------------------- */
 .controls-panel {
-  width: 15rem;                  /* fixed; chat will grow instead */
+  width: 15rem;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  
   height: 100%;
 }
+
 .control-box {
   background: #212121;
   border-radius: var(--panel-radius);
   padding: 1rem;
-  text-align: left;
   font-size: 1rem;
   height: 100%;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
 }
-.control-box h3 {
-  margin-top: 0;
-  color: #7CB367;
-  font-size: 1rem;
-}
+.control-box h3 { margin-top: 0; color: #7CB367; font-size: 1rem; }
 
 /* ----------------------------------------
-   Action buttons
+   Action button
 ---------------------------------------- */
 .action-button {
   display: block;
   width: 100%;
-  padding: 0.75rem;
+  padding: 0.9rem 1.2rem;
   margin-top: 1rem;
   font-size: 1rem;
-  background: linear-gradient(to bottom, #13509A, #42B288);
+  font-weight: 500;
+  background: linear-gradient(135deg,#13509A 0%,#42B288 100%);
   color: #fff;
   border: none;
-  border-radius: 5px;
+  border-radius: 12px;
   cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(19,80,154,.3);
+  transition: all .3s cubic-bezier(.4,0,.2,1);
+  text-shadow: 0 1px 2px rgba(0,0,0,.1);
 }
-.action-button:hover {
-  opacity: 0.9;
+.action-button::before {          /* shimmer */
+  content: '';
+  position: absolute;
+  inset: 0;
+  left: -100%;
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);
+  transition: left .5s ease;
 }
+.action-button:hover      { transform: translateY(-2px);
+                            box-shadow: 0 8px 25px rgba(19,80,154,.4);
+                            background: linear-gradient(135deg,#1a5ba8 0%,#4bc094 100%); }
+.action-button:hover::before { left: 100%; }
+.action-button:active     { transform: translateY(0); box-shadow: 0 2px 10px rgba(19,80,154,.3); transition: .1s; }
+.action-button:focus      { outline: none; box-shadow: 0 4px 15px rgba(19,80,154,.3),0 0 0 3px rgba(66,178,136,.3); }
 
 /* ----------------------------------------
    Input field
@@ -190,45 +181,33 @@ input[type="text"] {
 /* ----------------------------------------
    Status & Report
 ---------------------------------------- */
-#statusMessage {
-  margin-top: 1rem;
-  color: #42B288;
-}
-#report {
-  margin-top: 1rem;
-  background: #000f33;
-  color: #fff;
-  padding: 1rem;
-  border-radius: 5px;
-  display: none;
-}
-#report:not(:empty) {
-  display: block;
-}
+#statusMessage { margin-top: 1rem; color: #42B288; }
+#report        { margin-top: 1rem; background:#000f33; color:#fff;
+                 padding:1rem; border-radius:5px; display:none; }
+#report:not(:empty){ display:block; }
 
 /* ----------------------------------------
-   Chat panel (fills remaining space)
+   Chat panel
 ---------------------------------------- */
 .chat-panel {
   flex: 1;
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding-bottom:1rem; 
-  border-radius: var(--panel-radius); /* match control box corners */
-  overflow: hidden;                   /* clip iframe to the radius */
+  padding-bottom: 1rem;
+  border-radius: var(--panel-radius);
+  overflow: hidden;                /* clips iframe to radius */
 }
-
 .chat-panel iframe {
   width: 100%;
   height: 100%;
   border: none;
-  border-radius: var(--panel-radius);                   /* container already rounds it */
+  border-radius: var(--panel-radius);
   flex: 1;
 }
 
 /* ----------------------------------------
-   Agents Section
+   Agents section
 ---------------------------------------- */
 .agents-section {
   margin-top: 1rem;
@@ -240,53 +219,84 @@ input[type="text"] {
   overflow: hidden;
 }
 .agents-section h4 {
-  margin-top: 0;
-  margin-bottom: 0.75rem;
+  margin: 0 0 0.75rem 0;
   color: #42B288;
-  font-size: 0.95rem;
+  font-size: .95rem;
   flex-shrink: 0;
 }
 .agents-list {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: .35rem;
   flex: 1;
   overflow-y: auto;
 }
 .agent-item {
   position: relative;
-  padding: 0.4rem;
-  background: rgba(124, 179, 103, 0.1);
-  border-radius: 4px;
+  padding: 0.6rem 0.8rem;
+  background: #424242;
+  border-radius: 8px;
   cursor: pointer;
-  transition: background-color 0.2s ease;
-  font-size: 0.75rem;
+  transition: all .3s cubic-bezier(.4,0,.2,1);
+  font-size: .85rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,.1);
+  overflow: hidden;                /* keeps shimmer inside */
+}
+/* shimmer */
+.agent-item::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  left:-100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);
+  transition:left .5s ease;
 }
 .agent-item:hover {
-  background: rgba(124, 179, 103, 0.2);
+  background:linear-gradient(135deg,#1a5ba8 0%,#4bc094 100%);
+  transform:translateY(-1px);
+  box-shadow:0 4px 15px rgba(19,80,154,.25);
 }
+.agent-item:hover::before { left:100%; }
+.agent-item:active        { transform:translateY(0); box-shadow:0 2px 8px rgba(0,0,0,.1); }
 
 /* ------------------------------------------------------------------
-   Ultra‑light tool‑tips for .agent-item  (no JS, no extra markup)
-   ------------------------------------------------------------------ */
-.agent-item { position: relative; }           /* anchor for tooltip   */
+   Tooltip (works with JS‑added .show-tooltip class)
+------------------------------------------------------------------ */
+.agent-item.show-tooltip {
+  overflow: visible;          /* allow the bubble to escape */
+  z-index: 5000;              /* rise above neighbours */
+}
 
-.agent-item:hover::after,
-.agent-item:focus-visible::after {            /* show on hover/focus */
+/* bubble */
+.agent-item.show-tooltip::after {
   content: attr(data-tip);
   position: absolute;
-  /* left: 50%; */
-  top: -0.6rem;
-  width: 9rem;                               /* sit just above chip  */
-  transform: translate(-60%, 10%);          /* center & lift       */
-  max-width: 14rem;
-  padding: 0.55rem 0.8rem;
-  font-size: 0.75rem;
+  top: -0.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 12rem;
+  max-width: 18rem;
+  padding: .6rem .9rem;
+  font-size: .75rem;
   line-height: 1.35;
   color: #fff;
-  background: rgba(0, 0, 0, 0.85);
-  border-radius: 6px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+  background: rgba(0,0,0,.9);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.4);
   white-space: normal;
-  z-index: 100;                               /* rise above sidebar  */
+  pointer-events: none;
+  opacity: 1;
+}
+
+/* arrow */
+.agent-item.show-tooltip::before {
+  content:'';
+  position:absolute;
+  top:-0.5rem;
+  left:50%;
+  transform:translateX(-50%);
+  border-left:6px solid transparent;
+  border-right:6px solid transparent;
+  border-top:8px solid rgba(0,0,0,.9);
+  pointer-events:none;
 }

@@ -176,7 +176,35 @@
           sidebar.style.display = show ? "block" : "none";
           document.body.classList.toggle("sidebar-visible", show);
         });
-      });
+                });
+
+        // Tooltip functionality for agent items
+        const agentItems = document.querySelectorAll('.agent-item[data-tip]');
+        agentItems.forEach(item => {
+          item.addEventListener('click', (e) => {
+            e.preventDefault();
+            
+            // Close all other tooltips
+            agentItems.forEach(otherItem => {
+              if (otherItem !== item) {
+                otherItem.classList.remove('show-tooltip');
+              }
+            });
+            
+            // Toggle this tooltip
+            item.classList.toggle('show-tooltip');
+          });
+        });
+
+        // Close tooltips when clicking outside
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('.agent-item')) {
+            agentItems.forEach(item => {
+              item.classList.remove('show-tooltip');
+            });
+          }
+        });
+  
     </script>
   </body>
 </html>
