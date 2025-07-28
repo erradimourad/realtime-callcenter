@@ -16,9 +16,9 @@ from azure.search.documents.aio import SearchClient
 from azure.eventgrid import EventGridEvent, SystemEventNames
 from azure.core.messaging import CloudEvent          # PATCH A
 
-from backend.tools.flightinfo.flight_info import flight_info_tool   # NEW flight
+# from backend.tools.flightinfo.flight_info import flight_info_tool   # NEW flight
 from backend.tools.supportticket.support_ticket import support_ticket_tool  # NEW support ticket
-from backend.tools.sendsms.send_sms import send_sms_tool
+# from backend.tools.sendsms.send_sms import send_sms_tool
 
 import uuid
 
@@ -94,9 +94,9 @@ async def create_app():
         rtmt.tools["search"] = search_tool(search_client, search_semantic_configuration)
         rtmt.tools["report_grounding"] = report_grounding_tool(search_client)
 
-    rtmt.tools["get_flight_status"] = flight_info_tool()
+    # rtmt.tools["get_flight_status"] = flight_info_tool()
     rtmt.tools["create_support_ticket"]= support_ticket_tool()
-    rtmt.tools["send_sms"] = send_sms_tool()
+    # rtmt.tools["send_sms"] = send_sms_tool()
     # Define the WebSocket handler for the Web Frontend
     async def websocket_handler(request: web.Request):
         session_id = str(uuid.uuid4())
