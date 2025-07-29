@@ -148,7 +148,10 @@ function onCallButton() {
 }
 
 toggleButton.addEventListener('click', onToggleListening);
-callButton.addEventListener('click', onCallButton);
+
+if (callButton) {
+  callButton.addEventListener('click', onCallButton);
+}
 
 function handleWebSocketMessage(message) {
     switch (message.type) {
