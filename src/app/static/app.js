@@ -1,9 +1,11 @@
 const toggleButton = document.getElementById('toggleButton');
+const micButton = document.getElementById('micButton');
 const callButton = document.getElementById('callButton');
 const statusMessage = document.getElementById('statusMessage');
 const reportDiv = document.getElementById('report');
 
 let isRecording = false;
+let isMuted = false;
 let websocket = null;
 let audioContext = null;
 let mediaStream = null;
@@ -16,8 +18,17 @@ const VAD_THRESHOLD = 0.01; // Adjust this threshold as needed
 
 async function startRecording() {
     isRecording = true;
+    isMuted = false;
     toggleButton.textContent = 'Stop Conversation';
     statusMessage.textContent = 'Recording...';
+    
+    // Show the mic button
+    micButton.style.display = 'inline-block';
+    micButton.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+        <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+    </svg>`;
+    micButton.classList.remove('muted');
 
     // Initialize AudioContext if not already done
     if (!audioContext) {
@@ -80,16 +91,20 @@ async function startRecording() {
 
     mediaProcessor.onaudioprocess = (e) => {
         const inputData = e.inputBuffer.getChannelData(0);
-        // Convert Float32Array to Int16Array
-        const int16Data = float32ToInt16(inputData);
-        // Convert to Base64
-        const base64Audio = int16ToBase64(int16Data);
-        // Send audio data to server
-        const audioCommand = {
-            type: 'input_audio_buffer.append',
-            audio: base64Audio
-        };
-        websocket.send(JSON.stringify(audioCommand));
+        
+        // Only send audio if not muted
+        if (!isMuted) {
+            // Convert Float32Array to Int16Array
+            const int16Data = float32ToInt16(inputData);
+            // Convert to Base64
+            const base64Audio = int16ToBase64(int16Data);
+            // Send audio data to server
+            const audioCommand = {
+                type: 'input_audio_buffer.append',
+                audio: base64Audio
+            };
+            websocket.send(JSON.stringify(audioCommand));
+        }
 
         // Optional: Client-side VAD for immediate interruption handling (can be removed, as we now handle the "input_audio_buffer.speech_started" event)
         // const isUserSpeaking = detectSpeech(inputData);
@@ -107,8 +122,14 @@ async function startRecording() {
 
 function stopRecording() {
     isRecording = false;
-    toggleButton.textContent = 'Start Conversation';
+    isMuted = false;
+    toggleButton.textContent = 'Live Guided Experience';
     statusMessage.textContent = 'Stopped';
+    
+    // Hide the mic button
+    micButton.style.display = 'none';
+
+    stopAssistantAudio();
 
     if (mediaProcessor) {
         mediaProcessor.disconnect();
@@ -134,6 +155,31 @@ function onToggleListening() {
     }
 }
 
+function toggleMicrophone() {
+    if (!isRecording) return; // Only work when recording is active
+    
+    isMuted = !isMuted;
+    
+    if (isMuted) {
+        // Muted microphone with slash
+        micButton.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+            <line x1="3" y1="3" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>`;
+        micButton.classList.add('muted');
+        statusMessage.textContent = 'Muted';
+    } else {
+        // Active microphone
+        micButton.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+        </svg>`;
+        micButton.classList.remove('muted');
+        statusMessage.textContent = 'Listening...';
+    }
+}
+
 function onCallButton() {
     const phonenumber = document.getElementById('phonenumber').value;
     
@@ -148,6 +194,7 @@ function onCallButton() {
 }
 
 toggleButton.addEventListener('click', onToggleListening);
+micButton.addEventListener('click', toggleMicrophone);
 
 if (callButton) {
   callButton.addEventListener('click', onCallButton);

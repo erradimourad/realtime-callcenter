@@ -130,11 +130,19 @@ main.container {
 .control-box h3 { margin-top: 0; color: #7CB367; font-size: 1rem; }
 
 /* ----------------------------------------
+   Button row (main action + optional mic)
+---------------------------------------- */
+.button-row {
+  display: flex;
+  gap: 0.25rem;      /* exactly the spacing you requested */
+}
+
+/* ----------------------------------------
    Action button
 ---------------------------------------- */
 .action-button {
+  flex: 1;                       /* fills all remaining space */
   display: block;
-  width: 100%;
   padding: 0.9rem 1.2rem;
   margin-top: 1rem;
   font-size: 1rem;
@@ -164,6 +172,73 @@ main.container {
 .action-button:hover::before { left: 100%; }
 .action-button:active     { transform: translateY(0); box-shadow: 0 2px 10px rgba(19,80,154,.3); transition: .1s; }
 .action-button:focus      { outline: none; box-shadow: 0 4px 15px rgba(19,80,154,.3),0 0 0 3px rgba(66,178,136,.3); }
+
+/* ----------------------------------------
+   Microphone button
+---------------------------------------- */
+.mic-button {
+  display: inline-block;
+  width: 3rem;                  /* fixed width so the main button can calc */
+  height: calc(2rem + 3.6rem);  /* matches action button: font-size + padding */
+  padding: 0;
+  margin-top: 1rem;
+  margin-left: 0.25rem;
+  font-size: 1rem;
+  font-weight: 500;
+  background: linear-gradient(135deg,#13509A 0%,#42B288 100%);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(19,80,154,.3);
+  transition: all .3s cubic-bezier(.4,0,.2,1);
+  text-shadow: 0 1px 2px rgba(0,0,0,.1);
+  vertical-align: top;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mic-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  left: -100%;
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);
+  transition: left .5s ease;
+}
+
+.mic-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(19,80,154,.4);
+  background: linear-gradient(135deg,#1a5ba8 0%,#4bc094 100%);
+}
+
+.mic-button:hover::before { left: 100%; }
+
+.mic-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 10px rgba(19,80,154,.3);
+  transition: .1s;
+}
+
+.mic-button:focus {
+  outline: none;
+  box-shadow: 0 4px 15px rgba(19,80,154,.3),0 0 0 3px rgba(66,178,136,.3);
+}
+
+/* Muted state */
+.mic-button.muted {
+  background: linear-gradient(135deg,#dc3545 0%,#c82333 100%);
+  box-shadow: 0 4px 15px rgba(220,53,69,.3);
+}
+
+.mic-button.muted:hover {
+  background: linear-gradient(135deg,#e74c3c 0%,#c0392b 100%);
+  box-shadow: 0 8px 25px rgba(220,53,69,.4);
+}
 
 /* ----------------------------------------
    Input field
