@@ -130,6 +130,134 @@ main.container {
 .control-box h3 { margin-top: 0; color: #7CB367; font-size: 1rem; }
 
 /* ----------------------------------------
+   Tab selector and content
+---------------------------------------- */
+.tab-selector {
+  display: flex;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tab-button {
+  flex: 1;
+  padding: 0.5rem 1rem;
+  font-size: 0.7rem;
+  font-weight: 400;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.tab-button:hover {
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tab-button.active {
+  color: #fff;
+  border-bottom-color: #42B288;
+  background: rgba(66, 178, 136, 0.1);
+}
+
+.tab-content {
+  position: relative;
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+/* ----------------------------------------
+   Call form styling
+---------------------------------------- */
+.call-form {
+  margin-top: 0rem;
+}
+
+.call-form .button-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem !important;  /* Nice small gap */
+  margin-top: 1rem !important;
+  padding: 0 !important;
+}
+
+.phone-input {
+  width: 100%;
+  padding: 0.25rem 0.7rem !important;  /* Force smaller padding */
+  font-size: 0.8rem !important;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 4px solid transparent !important;
+  border-image: linear-gradient(135deg,#13509A 0%,#42B288 100%) !important;
+  border-radius: 8px;
+  outline: none;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  height: 1.8rem !important;  /* Force smaller height */
+  max-height: 2rem !important;
+  min-height: 2rem !important;
+  margin: 0 !important;  /* Force zero margin */
+  margin-bottom: 0 !important;  /* Specifically zero bottom margin */
+}
+
+.phone-input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.75rem !important;
+  font-weight: 400;
+}
+
+.phone-input:focus {
+  border-color: #42B288;
+  background: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 0 0 2px rgba(66, 178, 136, 0.2);
+}
+
+.call-button {
+  width: 100%;
+  height: 2rem !important;  /* Force smaller button height */
+  max-height: 2rem !important;
+  min-height: 2rem !important;
+  padding: 0 !important;
+  margin: 0 !important;  /* Force zero margin */
+  margin-top: 0 !important;  /* Specifically zero top margin */
+  padding: 0;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  background: linear-gradient(135deg,#13509A 0%,#42B288 100%);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.call-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(19, 80, 154, 0.3);
+  background: linear-gradient(135deg,#1a5ba8 0%,#4bc094 100%);
+}
+
+.call-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* ----------------------------------------
    Button row (main action + optional mic)
 ---------------------------------------- */
 .button-row {

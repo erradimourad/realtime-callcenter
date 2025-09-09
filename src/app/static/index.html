@@ -63,19 +63,47 @@
               <h1 class="control-title">QE Onboarding</h1>
             </div>
 
-            <!-- action + mic buttons -->
-            <div class="button-row">
-              <button id="toggleButton" class="action-button">
-                Live Guided Experience
-              </button>
+            <!-- tab selector -->
+            <div class="tab-selector">
+              <button class="tab-button active" data-tab="guided">Guided</button>
+              <button class="tab-button" data-tab="call">Call</button>
+            </div>
 
-              <!-- hidden until JS shows it -->
-              <button id="micButton" class="mic-button" style="display: none;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
-                  <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
-                </svg>
-              </button>
+            <!-- tab content -->
+            <div class="tab-content">
+              <!-- guided experience tab -->
+              <div id="guided-tab" class="tab-panel active">
+                <div class="button-row">
+                  <button id="toggleButton" class="action-button">
+                    Live Guided Experience
+                  </button>
+
+                  <!-- hidden until JS shows it -->
+                  <button id="micButton" class="mic-button" style="display: none;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                      <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- call tab -->
+              <div id="call-tab" class="tab-panel">
+                <form onsubmit="event.preventDefault();" class="call-form">
+                  <div class="button-row">
+                    <input
+                      type="text"
+                      id="phonenumber"
+                      placeholder="Enter phone number e.g. +97443456789"
+                      class="phone-input"
+                    />
+                    <button id="callButton" class="action-button call-button">
+                      Call
+                    </button>
+                  </div>
+                </form>
+              </div>
             </div>
 
             <!-- status / report -->
@@ -184,6 +212,24 @@
             sidebar.style.display === "" || sidebar.style.display === "none";
           sidebar.style.display = show ? "block" : "none";
           document.body.classList.toggle("sidebar-visible", show);
+        });
+
+        /* ----- tab functionality ----- */
+        const tabButtons = document.querySelectorAll(".tab-button");
+        const tabPanels = document.querySelectorAll(".tab-panel");
+
+        tabButtons.forEach((button) => {
+          button.addEventListener("click", () => {
+            const targetTab = button.getAttribute("data-tab");
+
+            // Remove active class from all buttons and panels
+            tabButtons.forEach((btn) => btn.classList.remove("active"));
+            tabPanels.forEach((panel) => panel.classList.remove("active"));
+
+            // Add active class to clicked button and corresponding panel
+            button.classList.add("active");
+            document.getElementById(`${targetTab}-tab`).classList.add("active");
+          });
         });
       });
 

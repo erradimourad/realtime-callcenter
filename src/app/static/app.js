@@ -50,8 +50,8 @@ async function startRecording() {
                 turn_detection: {
                     type: 'server_vad',
                     threshold: 0.7,          // Adjust if necessary
-                    prefix_padding_ms: 300,  // Adjust if necessary
-                    silence_duration_ms: 500 // Adjust as needed
+                    prefix_padding_ms: 400,  // Adjust if necessary
+                    silence_duration_ms: 700 // Adjust as needed
                 },
                 // If you want to enable input audio transcription
                 // input_audio_transcription: {

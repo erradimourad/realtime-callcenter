@@ -262,9 +262,9 @@ How different is this loan from that of Al-Dhameen?
 Term Loans are financing solutions to purchase land premises, plant construction, refurbishment, and equipment at competitive rates with fast approval.
 Al-Dhameen Loan: If you own a startup or existing small business with less than 3 years in operation and lack collateral to obtain access to funds, then we can assist you with funds for the establishment and growth of your businesses.
  
-Any Qatari SME project, enterprise or joint venture (including foreign investors) with an annual turnover that doesn’t exceed QR30 million can apply for the program.
+Any Qatari SME project, enterprise or joint venture (including foreign investors) with an annual turnover that doesn’t exceed Qatari Riyal30 million can apply for the program.
  
-If you have more than one project (maximum two), two separate letters of guarantee can be issued, provided that the total value of issued guarantees will not exceed QR20 million.
+If you have more than one project (maximum two), two separate letters of guarantee can be issued, provided that the total value of issued guarantees will not exceed Qatari Riyal20 million.
  
 Eligibility
  
@@ -452,7 +452,7 @@ Mastercard has partnered with DragonPass to bring you a digital and contactless 
 Simply follow the steps below to enjoy the lounge benefit:
 •	Download the “Mastercard Airport Pass MEA” from Google Play or App Store,
 •	Register your QNB Mastercard World credit card
-•	Generate and present your unique QR code to the lounge receptionist to access the lounge*
+•	Generate and present your unique Qatari Riyal code to the lounge receptionist to access the lounge*
 For the complete list of the participating international airport lounges as well as to check your complimentary lounge, access entitlement, please visit https://mastercardmea.dragonpass.com/
 *Any visits on top of your available entitlement will be subject to a fee of USD32 per lounge visit.
 Terms and conditions of each local market will apply. Subject to availability in each market.
@@ -776,7 +776,7 @@ Features:
 •	Paperless transaction
 •	Void, refund and TIP options available 
 •	Contactless payments
-•	Customer receipt via Email, SMS or QR code
+•	Customer receipt via Email, SMS or Qatari Riyal code
 
  How to Apply:
  

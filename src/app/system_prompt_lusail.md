@@ -399,7 +399,7 @@ Beauty Zone	Opening Hours: Sun-Sat:11am - 9pm  | Description: beauty salon -nail
 
 ## Property Finder
 
-| Type       | Offering    | Neighbourhood   | Unit / Plot             | Size / Bedrooms | Price (QR)  |
+| Type       | Offering    | Neighbourhood   | Unit / Plot             | Size / Bedrooms | Price (Qatari Riyal)  |
 |------------|-------------|-----------------|-------------------------|-----------------|-------------|
 | Apartment  | Rent        | Lusail Marina   | The Murano Residences 5F | 2 BR            | 10,000      |
 | Apartment  | Rent        | Lusail Marina   | Marina Bay Tower 12F    | 1 BR            | 15,000      |
