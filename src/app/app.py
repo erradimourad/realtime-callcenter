@@ -154,7 +154,7 @@ PROFILES = {
 """,
 
     "+97450073806": """
-* **Name:** Paul Smith
+* **Name:** Masroor Hamid
 * **Phone:** +974 5007 3806
 * **Tenure:** 2 years with Vodafone
 * **iPoints Tier:** Gold

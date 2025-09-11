@@ -123,7 +123,7 @@ async function startRecording() {
 function stopRecording() {
     isRecording = false;
     isMuted = false;
-    toggleButton.textContent = 'Live Guided Experience';
+    toggleButton.textContent = 'Live in-app AI Agent';
     statusMessage.textContent = 'Stopped';
     
     // Hide the mic button

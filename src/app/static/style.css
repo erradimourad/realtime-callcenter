@@ -1,8 +1,10 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap');
+
 /* ----------------------------------------
    Global & Background
 ---------------------------------------- */
 * {
-  font-family: "Rubik", Arial, sans-serif !important;
+  font-family: "Space Grotesk", Arial, sans-serif !important;
   box-sizing: border-box;
 }
 
@@ -15,8 +17,10 @@ body {
   height: 100vh;
   margin: 0;
   padding: 0;
-  font-family: "Rubik", Arial, sans-serif;
-  background: linear-gradient(to bottom, #13509A, #42B288);
+  font-family: "Space Grotesk", Arial, sans-serif;
+  background: linear-gradient(to bottom, #990000, #e70000);
+    /* background: radial-gradient(circle, #990000, #e70000); */
+
   color: #fff;
   overflow: hidden;
   overflow-x: hidden;
@@ -50,7 +54,7 @@ body {
   border-bottom: 1px solid #5a5a5a;
 }
 .control-header .logo-container img { height: 40px; margin-right: 0.75rem; }
-.control-title  { margin: 0; font-size: 1.2rem; color: #42B288; flex: 1; }
+.control-title  { margin: 0; font-size: 1.2rem; color: #e70000; flex: 1; }
 
  /* ----------------------------------------
     Sidebar
@@ -159,7 +163,7 @@ main.container {
 
 .tab-button.active {
   color: #fff;
-  border-bottom-color: #42B288;
+  border-bottom-color: #e70000;
   background: rgba(66, 178, 136, 0.1);
 }
 
@@ -197,8 +201,8 @@ main.container {
   font-weight: 500;
   background: rgba(255, 255, 255, 0.1);
   color: #fff;
-  border: 4px solid transparent !important;
-  border-image: linear-gradient(135deg,#13509A 0%,#42B288 100%) !important;
+  border: 1px solid #e70000 !important;
+  /* border-image: radial-gradient(circle,#990000 0%,#e70000 100%) !important; */
   border-radius: 8px;
   outline: none;
   transition: all 0.2s ease;
@@ -217,7 +221,7 @@ main.container {
 }
 
 .phone-input:focus {
-  border-color: #42B288;
+  border-color: #e70000;
   background: rgba(255, 255, 255, 0.15);
   box-shadow: 0 0 0 2px rgba(66, 178, 136, 0.2);
 }
@@ -234,7 +238,7 @@ main.container {
   margin: 0;
   font-size: 0.9rem;
   font-weight: 500;
-  background: linear-gradient(135deg,#13509A 0%,#42B288 100%);
+  background: radial-gradient(circle,#990000 0%,#e70000 100%);
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -249,7 +253,7 @@ main.container {
 .call-button:hover {
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(19, 80, 154, 0.3);
-  background: linear-gradient(135deg,#1a5ba8 0%,#4bc094 100%);
+  background: radial-gradient(circle,#990000 0%,#e70000 100%);
 }
 
 .call-button:active {
@@ -275,7 +279,7 @@ main.container {
   margin-top: 1rem;
   font-size: 1rem;
   font-weight: 500;
-  background: linear-gradient(135deg,#13509A 0%,#42B288 100%);
+  background: radial-gradient(circle,#990000 0%,#e70000 100%);
   color: #fff;
   border: none;
   border-radius: 12px;
@@ -296,7 +300,7 @@ main.container {
 }
 .action-button:hover      { transform: translateY(-2px);
                             box-shadow: 0 8px 25px rgba(19,80,154,.4);
-                            background: linear-gradient(135deg,#1a5ba8 0%,#4bc094 100%); }
+                            background: radial-gradient(circle,#990000 0%,#e70000 100%); }
 .action-button:hover::before { left: 100%; }
 .action-button:active     { transform: translateY(0); box-shadow: 0 2px 10px rgba(19,80,154,.3); transition: .1s; }
 .action-button:focus      { outline: none; box-shadow: 0 4px 15px rgba(19,80,154,.3),0 0 0 3px rgba(66,178,136,.3); }
@@ -313,7 +317,7 @@ main.container {
   margin-left: 0.25rem;
   font-size: 1rem;
   font-weight: 500;
-  background: linear-gradient(135deg,#13509A 0%,#42B288 100%);
+  background: radial-gradient(circle,#990000 0%,#e70000 100%);
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -341,7 +345,7 @@ main.container {
 .mic-button:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 25px rgba(19,80,154,.4);
-  background: linear-gradient(135deg,#1a5ba8 0%,#4bc094 100%);
+  background: radial-gradient(circle,#990000 0%,#e70000 100%);
 }
 
 .mic-button:hover::before { left: 100%; }
@@ -359,12 +363,12 @@ main.container {
 
 /* Muted state */
 .mic-button.muted {
-  background: linear-gradient(135deg,#dc3545 0%,#c82333 100%);
+  background: radial-gradient(circle,#dc3545 0%,#c82333 100%);
   box-shadow: 0 4px 15px rgba(220,53,69,.3);
 }
 
 .mic-button.muted:hover {
-  background: linear-gradient(135deg,#e74c3c 0%,#c0392b 100%);
+  background: radial-gradient(circle,#e74c3c 0%,#c0392b 100%);
   box-shadow: 0 8px 25px rgba(220,53,69,.4);
 }
 
@@ -384,7 +388,7 @@ input[type="text"] {
 /* ----------------------------------------
    Status & Report
 ---------------------------------------- */
-#statusMessage { margin-top: 1rem; color: #42B288; }
+#statusMessage { margin-top: 1rem; color: #e70000; }
 #report        { margin-top: 1rem; background:#000f33; color:#fff;
                  padding:1rem; border-radius:5px; display:none; }
 #report:not(:empty){ display:block; }
@@ -423,7 +427,7 @@ input[type="text"] {
 }
 .agents-section h4 {
   margin: 0 0 0.75rem 0;
-  color: #42B288;
+  color: #e70000;
   font-size: .95rem;
   flex-shrink: 0;
 }
@@ -455,7 +459,7 @@ input[type="text"] {
   transition:left .5s ease;
 }
 .agent-item:hover {
-  background:linear-gradient(135deg,#1a5ba8 0%,#4bc094 100%);
+  background:radial-gradient(circle,#990000 0%,#e70000 100%);
   transform:translateY(-1px);
   box-shadow:0 4px 15px rgba(19,80,154,.25);
 }

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>QE Onboarding</title>
+    <title>Vodafone Concierge</title>
 
     <!-- Pico.css -->
     <link
@@ -58,14 +58,14 @@
             <!-- logo + title -->
             <div class="control-header">
               <div class="logo-container">
-                <img src="/static/qe-droplet.png" alt="QE Logo" />
+                <img src="/static/vodafone.png" alt="Vodafone Logo" />
               </div>
-              <h1 class="control-title">QE Onboarding</h1>
+              <h1 class="control-title">Vodafone Concierge</h1>
             </div>
 
             <!-- tab selector -->
             <div class="tab-selector">
-              <button class="tab-button active" data-tab="guided">Guided</button>
+              <button class="tab-button active" data-tab="guided">Web</button>
               <button class="tab-button" data-tab="call">Call</button>
             </div>
 
@@ -75,7 +75,7 @@
               <div id="guided-tab" class="tab-panel active">
                 <div class="button-row">
                   <button id="toggleButton" class="action-button">
-                    Live Guided Experience
+                    Live in-app AI Agent
                   </button>
 
                   <!-- hidden until JS shows it -->
@@ -114,70 +114,36 @@
             <div class="agents-section">
               <h4>Active Agents</h4>
 
-              <div class="agents-list">
-                <div
-                  class="agent-item"
-                  data-tip="Central orchestrator and single source of truth for all routing decisions – routes conversations to appropriate specialist agents based on the user's needs"
-                >
-                  📝 Planner Agent
-                </div>
+<div class="agents-list">
+  <div
+    class="agent-item"
+    data-tip="Central orchestrator and single source of truth for all routing decisions – greets users and routes conversations to the correct Vodafone specialist agent"
+  >
+    📝 Planner Agent
+  </div>
 
-                <div
-                  class="agent-item"
-                  data-tip="Provides general information about Q‑Enertech as a company"
-                >
-                  🧠 All About QE Agent
-                </div>
+  <div
+    class="agent-item"
+    data-tip="Answers questions about Vodafone Qatar plans, add-ons, roaming, prepaid, postpaid, home services, loyalty programs, devices, and lifestyle benefits"
+  >
+    📱 FAQ & Sales Agent
+  </div>
 
-                <div
-                  class="agent-item"
-                  data-tip="Focused on corporate employees – handles corporate‑level questions and business processes"
-                >
-                  🏢 Corporate Specialist
-                </div>
+  <div
+    class="agent-item"
+    data-tip="Handles anything related to Vodafone Qatar billing and payments – bills, due dates, receipts, payment links, auto-pay, recharge, and refunds"
+  >
+    💳 Bill Agent
+  </div>
 
-                <div
-                  class="agent-item"
-                  data-tip="Focused on downstream employees – handles downstream technical processes and issues"
-                >
-                  ⛽ Downstream Specialist
-                </div>
+  <div
+    class="agent-item"
+    data-tip="Creates and manages Vodafone support tickets; can recall past tickets and open new ones when issues remain unresolved"
+  >
+    🎫 Support Agent
+  </div>
+</div>
 
-                <div
-                  class="agent-item"
-                  data-tip="Focused on upstream employees – handles upstream technical processes and issues"
-                >
-                  🏗️ Upstream Specialist
-                </div>
-
-                <div
-                  class="agent-item"
-                  data-tip="Helps with IT setup, laptop configuration, account creation, and technical onboarding tasks"
-                >
-                  💻 IT Onboarding Agent
-                </div>
-
-                <div
-                  class="agent-item"
-                  data-tip="Handles general onboarding processes for any employee beyond IT‑specific tasks"
-                >
-                  🎢 Onboarding General
-                </div>
-
-                <div
-                  class="agent-item"
-                  data-tip="Out‑of‑office and work‑life balance specialist – handles OOO policies and related questions"
-                >
-                  🏖️ OOO‑Life Agent
-                </div>
-
-                <div
-                  class="agent-item"
-                  data-tip="Creates and manages support tickets; sends information to the QE Onboarding support system"
-                >
-                  🎫 Ticket Agent
-                </div>
-              </div>
             </div>
           </article>
         </div>
