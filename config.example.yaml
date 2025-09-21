@@ -1,0 +1,27 @@
+# Call Center Configuration for Human Handover Testing
+# Copy this file to config.yaml and update with your actual values
+
+# Conversation settings
+conversation:
+  # REQUIRED: Phone number to transfer calls to when customer requests human agent
+  # This should be a valid phone number that can receive calls
+  agent_phone_number: "+97466649899"  # UPDATE THIS with your agent's phone number
+  
+  # Bot identity
+  bot_company: "Vodafone Customer Service"
+  bot_name: "Vodafone Assistant"
+  bot_phone_number: "+13094497255"  
+
+# Azure Communication Services configuration
+
+acs_connection_string: "endpoint=https://acs-syyrfjpbuxlk6.europe.communication.azure.com/;accesskey=FT2w6wUC1DFyj9lPlfVJR9FeOA8lSoqxNIm6YR86zkvZ6vcZXwnoJQQJ99BDACULyCply2YUAAAAAZCS9LyC"
+acs_callback_url: "https://callcenterapp.delightfulhill-6534d116.swedencentral.azurecontainerapps.io/acs/call-events" 
+acs_media_streaming_url: "wss://callcenterapp.delightfulhill-6534d116.swedencentral.azurecontainerapps.io/realtime-acs"  # UPDATE THIS
+
+# Optional settings
+enable_call_recording: false
+max_transfer_retries: 3
+
+# Example for local development
+# acs_callback_url: "https://your-ngrok-url.ngrok.io/api/calls/events"
+# acs_media_streaming_url: "wss://your-ngrok-url.ngrok.io/api/calls/media"

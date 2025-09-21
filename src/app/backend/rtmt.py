@@ -1,12 +1,17 @@
 import aiohttp
 import asyncio
 import json
+import logging
 from typing import Any, Optional
 from aiohttp import ClientWebSocketResponse, web
 from azure.identity import DefaultAzureCredential, AzureDeveloperCliCredential, get_bearer_token_provider
 from azure.core.credentials import AzureKeyCredential
 from backend.tools.tools import RTToolCall, Tool, ToolResultDirection
 from backend.helpers import transform_acs_to_openai_format, transform_openai_to_acs_format
+
+# Create logger for RTMT
+logger = logging.getLogger("rtmt")
+logger.setLevel(logging.INFO)
 
 class RTMiddleTier:
     endpoint: str
@@ -23,6 +28,12 @@ class RTMiddleTier:
     model: Optional[str] = None
     system_message: Optional[str] = None
     temperature: Optional[float] = None
+    max_tokens: Optional[int] = None
+    disable_audio: Optional[bool] = None
+
+    # ACS integration
+    acs_caller: Optional[Any] = None  # AcsCaller instance
+    current_call_connection_id: Optional[str] = None  # Track current active call
     max_tokens: Optional[int] = None
     disable_audio: Optional[bool] = None
 
@@ -85,10 +96,36 @@ class RTMiddleTier:
                 case "response.output_item.done":
                     if "item" in message and message["item"]["type"] == "function_call":
                         item = message["item"]
+                        print(f"RTMT: Function call received - name: {item['name']}, call_id: {item['call_id']}")
+                        logger.info(f"RTMT: Function call received - name: {item['name']}, call_id: {item['call_id']}")
+                        
                         tool_call = self._tools_pending[message["item"]["call_id"]]
+                        
+                        if item["name"] not in self.tools:
+                            print(f"RTMT: ERROR - Tool '{item['name']}' not found in registry")
+                            logger.error(f"RTMT: ERROR - Tool '{item['name']}' not found in registry")
+                            print(f"RTMT: Available tools: {list(self.tools.keys())}")
+                            logger.error(f"RTMT: Available tools: {list(self.tools.keys())}")
+                            message = None
+                            return
+                            
                         tool = self.tools[item["name"]]
                         args = item["arguments"]
-                        result = await tool.target(json.loads(args))
+                        print(f"RTMT: Calling tool '{item['name']}' with args: {args}")
+                        logger.info(f"RTMT: Calling tool '{item['name']}' with args: {args}")
+                        
+                        try:
+                            result = await tool.target(json.loads(args))
+                            print(f"RTMT: Tool '{item['name']}' returned result: {result.to_text()[:200]}...")
+                            logger.info(f"RTMT: Tool '{item['name']}' returned result: {result.to_text()[:200]}...")
+                        except Exception as e:
+                            print(f"RTMT: ERROR - Tool '{item['name']}' failed: {e}")
+                            logger.error(f"RTMT: ERROR - Tool '{item['name']}' failed: {e}")
+                            import traceback
+                            print(f"RTMT: Traceback: {traceback.format_exc()}")
+                            logger.error(f"RTMT: Traceback: {traceback.format_exc()}")
+                            message = None
+                            return
 
                         await server_ws.send_json({
                             "type": "conversation.item.create",

@@ -19,8 +19,10 @@ from backend.azure import get_azure_credentials
 from backend.acs import AcsCaller
 from backend.tools.supportticket.support_ticket import support_ticket_tool
 # from backend.tools.sendsms.send_sms import send_sms_tool
+from backend.tools.human_handover import human_handover_tool
 
-logging.basicConfig(level=logging.WARNING)
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger("voicerag")
 
 # ---------------------------------------------------------------------
@@ -239,12 +241,50 @@ async def create_app():
     rtmt = RTMiddleTier(llm_endpoint, llm_deployment, llm_credential)
     rtmt.system_message = inbound_prompt     # default persona
 
+    # Store caller instance in rtmt for tools to access
+    rtmt.acs_caller = caller
+    
+    # Store rtmt reference in caller for reverse access
+    if caller:
+        caller._rtmt_instance = rtmt
+
     # if search_client:
     #     rtmt.tools["search"]           = search_tool(search_client, se_conf)
     #     rtmt.tools["report_grounding"] = report_grounding_tool(search_client)
 
     rtmt.tools["create_support_ticket"] = support_ticket_tool()
     # rtmt.tools["send_sms"]              = send_sms_tool()
+    
+    print("HANDOVER: Starting human handover tool configuration")
+    logger.info("HANDOVER: Starting human handover tool configuration")
+    
+    # Human handover tool - only add if agent phone number is configured
+    # agent_phone = os.environ.get("AGENT_PHONE_NUMBER","+97471881000") 
+    agent_phone = "+97451117331"
+    print(f"HANDOVER: Agent phone configured as: {agent_phone}")
+    logger.info(f"HANDOVER: Agent phone configured as: {agent_phone}")
+    
+    if agent_phone:
+        try:
+            # Pass the ACS caller instance to the human handover tool
+            handover_tool_instance = human_handover_tool(caller)
+            rtmt.tools["talk_to_human"] = handover_tool_instance
+            print(f"HANDOVER: Human handover tool enabled for agent: {agent_phone}")
+            logger.info(f"HANDOVER: Human handover tool enabled for agent: {agent_phone}")
+            print(f"HANDOVER: Tool instance created: {type(handover_tool_instance)}")
+            logger.info(f"HANDOVER: Tool instance created: {type(handover_tool_instance)}")
+        except Exception as e:
+            print(f"HANDOVER: Error creating human handover tool: {e}")
+            logger.error(f"HANDOVER: Error creating human handover tool: {e}")
+            import traceback
+            traceback.print_exc()
+    else:
+        print("HANDOVER: Human handover tool disabled - no AGENT_PHONE_NUMBER configured")
+        logger.warning("HANDOVER: Human handover tool disabled - no AGENT_PHONE_NUMBER configured")
+
+    print(f"HANDOVER: Final tool registry: {list(rtmt.tools.keys())}")
+    logger.info(f"HANDOVER: Final tool registry: {list(rtmt.tools.keys())}")
+
 
     # =================================================================
     #  H A N D L E R S
@@ -330,16 +370,34 @@ async def create_app():
     # ----------  INBOUND CALL (Event Grid)  --------------------------
     async def incoming_call_handler(request):
         try:
-            for raw in await request.json():
+            request_body = await request.json()
+            print(f"CALL_TRACKING: Incoming call handler received {len(request_body)} events")
+            logger.info(f"CALL_TRACKING: Incoming call handler received {len(request_body)} events")
+            
+            for raw in request_body:
                 ev = EventGridEvent.from_dict(raw)
+                print(f"CALL_TRACKING: Processing event type: {ev.event_type}")
+                logger.info(f"CALL_TRACKING: Processing event type: {ev.event_type}")
+                
                 if ev.event_type == SystemEventNames.EventGridSubscriptionValidationEventName:
                     return web.json_response({"validationResponse": ev.data["validationCode"]})
 
                 if ev.event_type == "Microsoft.Communication.IncomingCall":
+                    print(f"CALL_TRACKING: Processing incoming call - previous call ID: {rtmt.current_call_connection_id}")
+                    logger.info(f"CALL_TRACKING: Processing incoming call - previous call ID: {rtmt.current_call_connection_id}")
+                    
                     digits = re.sub(r"\D", "", ev.data["from"]["rawId"])[-8:]
                     caller_id = f"+974{digits}"
+                    print(f"CALL_TRACKING: Caller ID: {caller_id}")
+                    logger.info(f"CALL_TRACKING: Caller ID: {caller_id}")
+                    
                     rtmt.system_message = PROFILES.get(caller_id, "") + "\n" + inbound_prompt
-                    await caller.handle_incoming_call(ev.data, acs_callback_url)
+                    call_connection_id = await caller.handle_incoming_call(ev.data, acs_callback_url)
+                    
+                    # Store the call connection ID for tools to access
+                    rtmt.current_call_connection_id = call_connection_id
+                    print(f"CALL_TRACKING: NEW CALL - Set current call connection ID: {call_connection_id}")
+                    logger.info(f"CALL_TRACKING: NEW CALL - Set current call connection ID: {call_connection_id}")
             return web.Response(status=200)
         except Exception as exc:
             logger.error(f"incoming_call_handler: {exc}")
@@ -348,13 +406,51 @@ async def create_app():
     # ----------  CALL EVENTS (PSTN life-cycle)  ----------------------
     async def call_event_handler(request):
         try:
-            for raw in await request.json():
+            request_body = await request.json()
+            print(f"CALL_TRACKING: Call event handler received {len(request_body)} events")
+            logger.info(f"CALL_TRACKING: Call event handler received {len(request_body)} events")
+            
+            for raw in request_body:
                 ce = CloudEvent.from_dict(raw)
+                print(f"CALL_TRACKING: Processing call event type: {ce.type}")
+                logger.info(f"CALL_TRACKING: Processing call event type: {ce.type}")
+                
                 if ce.type == "Microsoft.Communication.CreateCallFailed":
                     logger.error(f"ACS-CreateCallFailed: {ce.data.get('resultInformation')}")
                 elif ce.type == "Microsoft.Communication.CallConnected":
                     call_id = ce.data["callConnectionId"]
-                    await caller.play_message(call_id, "Hello! How can I assist you today?", "ChatContext")
+                    print(f"CALL_TRACKING: Call connected - ID: {call_id}, Previous ID: {rtmt.current_call_connection_id}")
+                    logger.info(f"CALL_TRACKING: Call connected - ID: {call_id}, Previous ID: {rtmt.current_call_connection_id}")
+                    # Update the current call connection ID
+                    rtmt.current_call_connection_id = call_id
+                    print(f"CALL_TRACKING: Updated RTMT current call ID to: {call_id}")
+                    logger.info(f"CALL_TRACKING: Updated RTMT current call ID to: {call_id}")
+                    # TODO: TTS functionality temporarily disabled to simplify transfer testing
+                    # await caller.play_message(call_id, "Hello! How can I assist you today?", "ChatContext")
+                elif ce.type == "Microsoft.Communication.CallDisconnected":
+                    call_id = ce.data.get("callConnectionId", "unknown")
+                    print(f"CALL_TRACKING: Call disconnected - ID: {call_id}, Current ID: {rtmt.current_call_connection_id}")
+                    logger.info(f"CALL_TRACKING: Call disconnected - ID: {call_id}, Current ID: {rtmt.current_call_connection_id}")
+                    # Clear the current call connection ID if this was the active call
+                    if rtmt.current_call_connection_id == call_id:
+                        rtmt.current_call_connection_id = None
+                        print(f"CALL_TRACKING: Cleared current call ID")
+                        logger.info(f"CALL_TRACKING: Cleared current call ID")
+                    else:
+                        print(f"CALL_TRACKING: Not clearing call ID - disconnected call {call_id} does not match current {rtmt.current_call_connection_id}")
+                        logger.info(f"CALL_TRACKING: Not clearing call ID - disconnected call {call_id} does not match current {rtmt.current_call_connection_id}")
+                elif ce.type == "Microsoft.Communication.CallTransferFailed":
+                    call_id = ce.data.get("callConnectionId", "unknown")
+                    transfer_error = ce.data.get("resultInformation", {})
+                    print(f"CALL_TRACKING: Call transfer failed - ID: {call_id}, Error: {transfer_error}, Current ID: {rtmt.current_call_connection_id}")
+                    logger.error(f"CALL_TRACKING: Call transfer failed - ID: {call_id}, Error: {transfer_error}, Current ID: {rtmt.current_call_connection_id}")
+                elif ce.type == "Microsoft.Communication.CallTransferAccepted":
+                    call_id = ce.data.get("callConnectionId", "unknown")
+                    print(f"CALL_TRACKING: Call transfer accepted - ID: {call_id}, Current ID: {rtmt.current_call_connection_id}")
+                    logger.info(f"CALL_TRACKING: Call transfer accepted - ID: {call_id}, Current ID: {rtmt.current_call_connection_id}")
+                    # After successful transfer, the call might be disconnected
+                    print(f"CALL_TRACKING: Transfer successful - call may be handed off")
+                    logger.info(f"CALL_TRACKING: Transfer successful - call may be handed off")
             return web.Response(status=200)
         except Exception as exc:
             logger.error(f"call_event_handler: {exc}")
