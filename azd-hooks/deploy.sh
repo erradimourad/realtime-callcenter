@@ -59,8 +59,8 @@ AZURE_COMMUNICATION_SERVICES_NAME=$(az resource list -g $RESOURCE_GROUP --resour
 # Get the connection string of the Azure Communication Services instance
 ACS_CONNECTION_STRING=$(az communication list-key --name $AZURE_COMMUNICATION_SERVICES_NAME --resource-group $RESOURCE_GROUP --query "primaryConnectionString" -o tsv)
 # Get the phone number of the Azure Communication Services instance
-AZURE_COMMUNICATION_SERVICES_PHONE_NUMBER=$(az communication phonenumber list --connection-string $ACS_CONNECTION_STRING --query "[0].phoneNumber" -o tsv)
-
+# AZURE_COMMUNICATION_SERVICES_PHONE_NUMBER=$(az communication phonenumber list --connection-string $ACS_CONNECTION_STRING --query "[0].phoneNumber" -o tsv)  HARDCODED HERE FOR QUICK DEPLOYMENT
+AZURE_COMMUNICATION_SERVICES_PHONE_NUMBER="+18166294077"
 # Check if phone number is empty and set default value if it is
 if [ -z "$AZURE_COMMUNICATION_SERVICES_PHONE_NUMBER" ]; then
     AZURE_COMMUNICATION_SERVICES_PHONE_NUMBER="Manualupdate"

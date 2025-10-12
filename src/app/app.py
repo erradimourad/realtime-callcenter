@@ -22,14 +22,15 @@ from backend.tools.supportticket.support_ticket import support_ticket_tool
 from backend.tools.human_handover import human_handover_tool
 
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logging.basicConfig(level=logging.INFO,
+                    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger("voicerag")
 
 # ---------------------------------------------------------------------
-# ⇣  CUSTOMER PROFILES  ⇣ 
+# ⇣  CUSTOMER PROFILES  ⇣
 # ---------------------------------------------------------------------
 # Ooredoo
-# 
+#
 # PROFILES = {
 #     "+97451117331": """**Name:** Vlad Radu
 # * **Phone:** +974 5111 7331
@@ -101,13 +102,13 @@ logger = logging.getLogger("voicerag")
 
 #   * **Add Fiber-to-the-Room** for Qatari Riyal 200/mo (first 2 rooms free 4 months) to eliminate dead-spots in her villa—critical now that her family streams everywhere.
 #   * **Redeem Nojoom points** toward extra entertainment credits (e.g. Netflix, StarzPlay) so she can keep all four family members happy without raising her monthly bill.
- 
+
 # """
 # }
 
 PROFILES = {
-    "+97451117331": """**Name:** Vlad Radu
-* **Phone:** +974 5111 7331
+    "+97450579433": """**Name:** Mourad ERRADI
+* **Phone:** +974 50579433
 * **Tenure:** 1 year with Vodafone
 * **iPoints Tier:** Bronze
 * **Outstanding bill**: Qatari Riyal180 due by the end of the month
@@ -189,10 +190,10 @@ async def create_app():
     BASE_DIR = Path(__file__).parent
 
     # -------------  OpenAI / LLM  ------------------------------------
-    llm_endpoint   = os.environ["AZURE_OPENAI_ENDPOINT"]
+    llm_endpoint = os.environ["AZURE_OPENAI_ENDPOINT"]
     llm_deployment = os.environ["AZURE_OPENAI_COMPLETION_DEPLOYMENT_NAME"]
-    llm_key        = os.environ.get("AZURE_OPENAI_API_KEY")
-    cred           = get_azure_credentials(os.getenv("AZURE_TENANT_ID"))
+    llm_key = os.environ.get("AZURE_OPENAI_API_KEY")
+    cred = get_azure_credentials(os.getenv("AZURE_TENANT_ID"))
     llm_credential = cred if not llm_key else AzureKeyCredential(llm_key)
 
     # -------------  Azure AI Search (optional)  ----------------------
@@ -208,12 +209,13 @@ async def create_app():
     # else:
     #     logger.warning("Azure AI Search is not configured")
     search_client = None         # <- keep it hard-wired to None
-    se_conf       = None 
+    se_conf = None
     # -------------  ACS / PSTN  --------------------------------------
-    acs_source_number     = os.environ.get("ACS_SOURCE_NUMBER")
+    acs_source_number = os.environ.get("ACS_SOURCE_NUMBER")
     acs_connection_string = os.environ.get("ACS_CONNECTION_STRING")
-    acs_callback_url      = os.environ.get("ACS_CALLBACK_PATH")              # e.g. https://…/acs
-    acs_media_ws          = os.environ.get("ACS_MEDIA_STREAMING_WEBSOCKET_PATH")
+    acs_callback_url = os.environ.get(
+        "ACS_CALLBACK_PATH")              # e.g. https://…/acs
+    acs_media_ws = os.environ.get("ACS_MEDIA_STREAMING_WEBSOCKET_PATH")
 
     caller: Optional[AcsCaller] = None
     if all([acs_source_number, acs_connection_string, acs_callback_url, acs_media_ws]):
@@ -234,7 +236,7 @@ async def create_app():
             logger.warning(f"Prompt {name} could not be loaded: {exc}")
             return ""
 
-    inbound_prompt  = await _load("system_prompt_vodafone_inbound.md")
+    inbound_prompt = await _load("system_prompt_vodafone_inbound.md")
     outbound_prompt = await _load("system_prompt_vodafone_outbound.md")
 
     # -------------  RTMiddleTier  ------------------------------------
@@ -243,7 +245,7 @@ async def create_app():
 
     # Store caller instance in rtmt for tools to access
     rtmt.acs_caller = caller
-    
+
     # Store rtmt reference in caller for reverse access
     if caller:
         caller._rtmt_instance = rtmt
@@ -254,25 +256,29 @@ async def create_app():
 
     rtmt.tools["create_support_ticket"] = support_ticket_tool()
     # rtmt.tools["send_sms"]              = send_sms_tool()
-    
+
     print("HANDOVER: Starting human handover tool configuration")
     logger.info("HANDOVER: Starting human handover tool configuration")
-    
+
     # Human handover tool - only add if agent phone number is configured
-    # agent_phone = os.environ.get("AGENT_PHONE_NUMBER","+97471881000") 
-    agent_phone = "+97451117331"
+    # agent_phone = os.environ.get("AGENT_PHONE_NUMBER","+97471881000")
+    agent_phone = "+97450579433"   # <- hard-wire for testing
     print(f"HANDOVER: Agent phone configured as: {agent_phone}")
     logger.info(f"HANDOVER: Agent phone configured as: {agent_phone}")
-    
+
     if agent_phone:
         try:
             # Pass the ACS caller instance to the human handover tool
             handover_tool_instance = human_handover_tool(caller)
             rtmt.tools["talk_to_human"] = handover_tool_instance
-            print(f"HANDOVER: Human handover tool enabled for agent: {agent_phone}")
-            logger.info(f"HANDOVER: Human handover tool enabled for agent: {agent_phone}")
-            print(f"HANDOVER: Tool instance created: {type(handover_tool_instance)}")
-            logger.info(f"HANDOVER: Tool instance created: {type(handover_tool_instance)}")
+            print(
+                f"HANDOVER: Human handover tool enabled for agent: {agent_phone}")
+            logger.info(
+                f"HANDOVER: Human handover tool enabled for agent: {agent_phone}")
+            print(
+                f"HANDOVER: Tool instance created: {type(handover_tool_instance)}")
+            logger.info(
+                f"HANDOVER: Tool instance created: {type(handover_tool_instance)}")
         except Exception as e:
             print(f"HANDOVER: Error creating human handover tool: {e}")
             logger.error(f"HANDOVER: Error creating human handover tool: {e}")
@@ -280,15 +286,16 @@ async def create_app():
             traceback.print_exc()
     else:
         print("HANDOVER: Human handover tool disabled - no AGENT_PHONE_NUMBER configured")
-        logger.warning("HANDOVER: Human handover tool disabled - no AGENT_PHONE_NUMBER configured")
+        logger.warning(
+            "HANDOVER: Human handover tool disabled - no AGENT_PHONE_NUMBER configured")
 
     print(f"HANDOVER: Final tool registry: {list(rtmt.tools.keys())}")
     logger.info(f"HANDOVER: Final tool registry: {list(rtmt.tools.keys())}")
 
-
     # =================================================================
     #  H A N D L E R S
     # =================================================================
+
     async def index(request):
         return web.FileResponse(BASE_DIR / "static" / "index.html")
 
@@ -321,7 +328,7 @@ async def create_app():
     #         return web.Response(text="Call failed – see logs", status=500)
     # ----------  OUTBOUND CALL ( /call )  ----------------------------
     async def call(request: web.Request):
-        body   = await request.json()
+        body = await request.json()
         target = body.get("number")
         if not (caller and target):
             return web.Response(text="Outbound calling is not configured", status=400)
@@ -340,7 +347,8 @@ async def create_app():
             )
         except TypeError as te:
             # fallback to legacy signature
-            logger.warning(f"Init-call TypeError → retry legacy signature: {te}")
+            logger.warning(
+                f"Init-call TypeError → retry legacy signature: {te}")
             try:
                 await caller.initiate_call(target)
             except Exception as exc:          # still failed
@@ -371,33 +379,41 @@ async def create_app():
     async def incoming_call_handler(request):
         try:
             request_body = await request.json()
-            print(f"CALL_TRACKING: Incoming call handler received {len(request_body)} events")
-            logger.info(f"CALL_TRACKING: Incoming call handler received {len(request_body)} events")
-            
+            print(
+                f"CALL_TRACKING: Incoming call handler received {len(request_body)} events")
+            logger.info(
+                f"CALL_TRACKING: Incoming call handler received {len(request_body)} events")
+
             for raw in request_body:
                 ev = EventGridEvent.from_dict(raw)
                 print(f"CALL_TRACKING: Processing event type: {ev.event_type}")
-                logger.info(f"CALL_TRACKING: Processing event type: {ev.event_type}")
-                
+                logger.info(
+                    f"CALL_TRACKING: Processing event type: {ev.event_type}")
+
                 if ev.event_type == SystemEventNames.EventGridSubscriptionValidationEventName:
                     return web.json_response({"validationResponse": ev.data["validationCode"]})
 
                 if ev.event_type == "Microsoft.Communication.IncomingCall":
-                    print(f"CALL_TRACKING: Processing incoming call - previous call ID: {rtmt.current_call_connection_id}")
-                    logger.info(f"CALL_TRACKING: Processing incoming call - previous call ID: {rtmt.current_call_connection_id}")
-                    
+                    print(
+                        f"CALL_TRACKING: Processing incoming call - previous call ID: {rtmt.current_call_connection_id}")
+                    logger.info(
+                        f"CALL_TRACKING: Processing incoming call - previous call ID: {rtmt.current_call_connection_id}")
+
                     digits = re.sub(r"\D", "", ev.data["from"]["rawId"])[-8:]
                     caller_id = f"+974{digits}"
                     print(f"CALL_TRACKING: Caller ID: {caller_id}")
                     logger.info(f"CALL_TRACKING: Caller ID: {caller_id}")
-                    
-                    rtmt.system_message = PROFILES.get(caller_id, "") + "\n" + inbound_prompt
+
+                    rtmt.system_message = PROFILES.get(
+                        caller_id, "") + "\n" + inbound_prompt
                     call_connection_id = await caller.handle_incoming_call(ev.data, acs_callback_url)
-                    
+
                     # Store the call connection ID for tools to access
                     rtmt.current_call_connection_id = call_connection_id
-                    print(f"CALL_TRACKING: NEW CALL - Set current call connection ID: {call_connection_id}")
-                    logger.info(f"CALL_TRACKING: NEW CALL - Set current call connection ID: {call_connection_id}")
+                    print(
+                        f"CALL_TRACKING: NEW CALL - Set current call connection ID: {call_connection_id}")
+                    logger.info(
+                        f"CALL_TRACKING: NEW CALL - Set current call connection ID: {call_connection_id}")
             return web.Response(status=200)
         except Exception as exc:
             logger.error(f"incoming_call_handler: {exc}")
@@ -407,50 +423,68 @@ async def create_app():
     async def call_event_handler(request):
         try:
             request_body = await request.json()
-            print(f"CALL_TRACKING: Call event handler received {len(request_body)} events")
-            logger.info(f"CALL_TRACKING: Call event handler received {len(request_body)} events")
-            
+            print(
+                f"CALL_TRACKING: Call event handler received {len(request_body)} events")
+            logger.info(
+                f"CALL_TRACKING: Call event handler received {len(request_body)} events")
+
             for raw in request_body:
                 ce = CloudEvent.from_dict(raw)
                 print(f"CALL_TRACKING: Processing call event type: {ce.type}")
-                logger.info(f"CALL_TRACKING: Processing call event type: {ce.type}")
-                
+                logger.info(
+                    f"CALL_TRACKING: Processing call event type: {ce.type}")
+
                 if ce.type == "Microsoft.Communication.CreateCallFailed":
-                    logger.error(f"ACS-CreateCallFailed: {ce.data.get('resultInformation')}")
+                    logger.error(
+                        f"ACS-CreateCallFailed: {ce.data.get('resultInformation')}")
                 elif ce.type == "Microsoft.Communication.CallConnected":
                     call_id = ce.data["callConnectionId"]
-                    print(f"CALL_TRACKING: Call connected - ID: {call_id}, Previous ID: {rtmt.current_call_connection_id}")
-                    logger.info(f"CALL_TRACKING: Call connected - ID: {call_id}, Previous ID: {rtmt.current_call_connection_id}")
+                    print(
+                        f"CALL_TRACKING: Call connected - ID: {call_id}, Previous ID: {rtmt.current_call_connection_id}")
+                    logger.info(
+                        f"CALL_TRACKING: Call connected - ID: {call_id}, Previous ID: {rtmt.current_call_connection_id}")
                     # Update the current call connection ID
                     rtmt.current_call_connection_id = call_id
-                    print(f"CALL_TRACKING: Updated RTMT current call ID to: {call_id}")
-                    logger.info(f"CALL_TRACKING: Updated RTMT current call ID to: {call_id}")
+                    print(
+                        f"CALL_TRACKING: Updated RTMT current call ID to: {call_id}")
+                    logger.info(
+                        f"CALL_TRACKING: Updated RTMT current call ID to: {call_id}")
                     # TODO: TTS functionality temporarily disabled to simplify transfer testing
                     # await caller.play_message(call_id, "Hello! How can I assist you today?", "ChatContext")
                 elif ce.type == "Microsoft.Communication.CallDisconnected":
                     call_id = ce.data.get("callConnectionId", "unknown")
-                    print(f"CALL_TRACKING: Call disconnected - ID: {call_id}, Current ID: {rtmt.current_call_connection_id}")
-                    logger.info(f"CALL_TRACKING: Call disconnected - ID: {call_id}, Current ID: {rtmt.current_call_connection_id}")
+                    print(
+                        f"CALL_TRACKING: Call disconnected - ID: {call_id}, Current ID: {rtmt.current_call_connection_id}")
+                    logger.info(
+                        f"CALL_TRACKING: Call disconnected - ID: {call_id}, Current ID: {rtmt.current_call_connection_id}")
                     # Clear the current call connection ID if this was the active call
                     if rtmt.current_call_connection_id == call_id:
                         rtmt.current_call_connection_id = None
                         print(f"CALL_TRACKING: Cleared current call ID")
                         logger.info(f"CALL_TRACKING: Cleared current call ID")
                     else:
-                        print(f"CALL_TRACKING: Not clearing call ID - disconnected call {call_id} does not match current {rtmt.current_call_connection_id}")
-                        logger.info(f"CALL_TRACKING: Not clearing call ID - disconnected call {call_id} does not match current {rtmt.current_call_connection_id}")
+                        print(
+                            f"CALL_TRACKING: Not clearing call ID - disconnected call {call_id} does not match current {rtmt.current_call_connection_id}")
+                        logger.info(
+                            f"CALL_TRACKING: Not clearing call ID - disconnected call {call_id} does not match current {rtmt.current_call_connection_id}")
                 elif ce.type == "Microsoft.Communication.CallTransferFailed":
                     call_id = ce.data.get("callConnectionId", "unknown")
                     transfer_error = ce.data.get("resultInformation", {})
-                    print(f"CALL_TRACKING: Call transfer failed - ID: {call_id}, Error: {transfer_error}, Current ID: {rtmt.current_call_connection_id}")
-                    logger.error(f"CALL_TRACKING: Call transfer failed - ID: {call_id}, Error: {transfer_error}, Current ID: {rtmt.current_call_connection_id}")
+                    print(
+                        f"CALL_TRACKING: Call transfer failed - ID: {call_id}, Error: {transfer_error}, Current ID: {rtmt.current_call_connection_id}")
+                    logger.error(
+                        f"CALL_TRACKING: Call transfer failed - ID: {call_id}, Error: {transfer_error}, Current ID: {rtmt.current_call_connection_id}")
                 elif ce.type == "Microsoft.Communication.CallTransferAccepted":
                     call_id = ce.data.get("callConnectionId", "unknown")
-                    print(f"CALL_TRACKING: Call transfer accepted - ID: {call_id}, Current ID: {rtmt.current_call_connection_id}")
-                    logger.info(f"CALL_TRACKING: Call transfer accepted - ID: {call_id}, Current ID: {rtmt.current_call_connection_id}")
+                    print(
+                        f"CALL_TRACKING: Call transfer accepted - ID: {call_id}, Current ID: {rtmt.current_call_connection_id}")
+                    logger.info(
+                        f"CALL_TRACKING: Call transfer accepted - ID: {call_id}, Current ID: {rtmt.current_call_connection_id}")
                     # After successful transfer, the call might be disconnected
-                    print(f"CALL_TRACKING: Transfer successful - call may be handed off")
-                    logger.info(f"CALL_TRACKING: Transfer successful - call may be handed off")
+                    print(
+                        f"CALL_TRACKING: Transfer successful - call may be handed off")
+                    logger.info(
+                        f"CALL_TRACKING: Transfer successful - call may be handed off")
             return web.Response(status=200)
         except Exception as exc:
             logger.error(f"call_event_handler: {exc}")
@@ -461,7 +495,8 @@ async def create_app():
     # =================================================================
     app = web.Application()
     app.router.add_get("/", index)
-    app.router.add_static("/static/", path=str(BASE_DIR / "static"), name="static")
+    app.router.add_static(
+        "/static/", path=str(BASE_DIR / "static"), name="static")
     app.router.add_post("/call", call)
     app.router.add_get("/realtime", websocket_handler)
     app.router.add_get("/realtime-acs", websocket_handler_acs)
@@ -475,5 +510,5 @@ async def create_app():
 
 # ---------------------------------------------------------------------
 if __name__ == "__main__":
-    web.run_app(create_app(), host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))
-
+    web.run_app(create_app(), host="0.0.0.0",
+                port=int(os.environ.get("PORT", 8000)))
