@@ -1,25 +1,32 @@
-# Realtime Call Center Solution Accelerator
+# Vodafone Qatar AI Call Center Solution
 
-One-click deploy Azure Solution Accelerator for Call Center Automation with OpenAI Realtime Models and Azure Communication Services. This Solution Accelerator provides a reference implementation for an AI-assisted call center solution that uses Azure Communication Services to provide a phone-based voice channel for customers to interact with an AI Agent.
+AI-powered call center solution specifically designed for **Vodafone Qatar** customer service operations. This solution uses Azure OpenAI Realtime API and Azure Communication Services to provide intelligent voice-based customer support through the **"Drop"** AI agent.
 
 ![Screenshot](assets/screenshot.png)
 
 #### Features:
 
-- Directly talk to the AI Agent through the web interface
-- Request a phone call to talk to the AI Agent via telephone
-- Speaks multiple languages
-- Ask questions about Azure products
-- Interrupt the bot anytime
-- Customizable knowledge base and system prompt
+- **Vodafone-branded AI Agent "Drop"** for customer interactions
+- **Dual personas**: Inbound customer service & outbound sales
+- **Personalized customer profiles** with usage patterns and upselling opportunities  
+- **Real-time voice conversations** via web interface or telephone
+- **Human agent handover** for complex queries with AI resumption capability
+- **AI Silent Observer Mode**: AI monitors human-customer conversations and resumes if agent disconnects
+- **Support ticket creation** and case management
+- **Arabic and English** language support
+- **Vodafone product knowledge** (Postpaid+, Unlimited+, GigaHome, etc.)
 
-#### What can I ask?
+#### What can customers ask?
 
-For this demo, the bot is able to answer questions about Microsoft Azure products, like Azure App Service, Azure Container Apps, and Azure Container Registry but its knowledge can be customized. Here is some inspiration for questions you can ask the bot:
+The AI agent "Drop" is trained on Vodafone Qatar's complete product portfolio and can help with:
 
-> Which pricing tier of Azure App Service supports custom domains?
+> What Postpaid+ plans do you have and which one fits my usage?
 
-> What is the difference between scaling up and scaling out in Azure App Services?
+> I'm traveling to Dubai next week, what roaming options do I have?
+
+> My bill is higher than usual this month, can you explain why?
+
+> I want to upgrade my plan, what do you recommend for heavy social media usage?
 
 ## Get it running
 
@@ -158,6 +165,71 @@ To customize the knowledge base, you can add or remove files from the `data` fol
 ### System prompt
 
 By default, the [hardcoded system prompt](src/app/system_prompt.md) is used. You can customize the system prompt by placing a file named `system_prompt.md` in the `prompt` container of the Azure Storage Account. If this file exists, it will be used instead of the hardcoded system prompt.
+
+---
+
+## AI Resumption Feature
+
+### Overview
+
+This solution includes an advanced **AI resumption capability** that provides seamless customer experience when human handover occurs. When a customer requests to speak with a human agent, the AI doesn't simply disconnect—it enters "silent observer mode" to monitor the conversation and can resume if the agent disconnects.
+
+### How It Works
+
+#### 1. Normal AI Conversation
+The AI agent "Drop" handles customer inquiries using natural language processing and Vodafone's knowledge base.
+
+#### 2. Human Handover Request
+When the customer requests human assistance or the AI determines it cannot help further, it triggers the `talk_to_human` tool which:
+- Transfers the call to a configured human agent phone number
+- Plays a handover message to the customer
+- Automatically enables **silent observer mode**
+
+#### 3. Silent Observer Mode
+During this phase:
+- ✅ AI continues listening to the conversation between human agent and customer
+- ✅ AI captures full transcript of the conversation
+- ✅ AI audio output is filtered (customer only hears the human agent)
+- ✅ WebSocket connection to OpenAI remains active
+- ✅ AI builds context understanding from human conversation
+
+#### 4. Human Disconnect Detection
+The system monitors Azure Communication Services `ParticipantsUpdated` events:
+- Tracks all participants in the call
+- Detects when human agent phone number leaves the call
+- Customer remains connected to the AI system
+
+#### 5. AI Resumption
+When agent disconnects, the AI automatically:
+- Exits silent observer mode
+- Reviews transcript of human conversation (last 10 entries)
+- Generates smooth transition message
+- Resumes conversation with full context: *"I'm back! I see you discussed [topic] with our agent..."*
+
+### Benefits
+
+- **Seamless Experience**: No awkward handoffs or disconnections
+- **Context Preservation**: AI understands what was discussed with human agent
+- **Redundancy**: If agent is unavailable or disconnects, customer still gets help
+- **Flexibility**: Works for both planned transfers and unexpected disconnections
+- **Natural Transitions**: AI acknowledges the handover naturally
+
+### Configuration
+
+Set the human agent phone number in your environment:
+
+```bash
+export AGENT_PHONE_NUMBER="+97451117331"  # E.164 format required
+```
+
+### Technical Details
+
+For comprehensive technical documentation including flow diagrams, state management, and troubleshooting, see [AI_RESUMPTION_FLOW.md](AI_RESUMPTION_FLOW.md).
+
+**Key Components:**
+- **RTMiddleTier** (`src/app/backend/rtmt.py`): Manages silent observer mode and AI resumption
+- **Human Handover Tool** (`src/app/backend/tools/human_handover.py`): Initiates transfer and silent mode
+- **Call Event Handler** (`src/app/app.py`): Detects participant changes and triggers resumption
 
 ---
 

@@ -18,7 +18,6 @@ from backend.rtmt import RTMiddleTier
 from backend.azure import get_azure_credentials
 from backend.acs import AcsCaller
 from backend.tools.supportticket.support_ticket import support_ticket_tool
-# from backend.tools.sendsms.send_sms import send_sms_tool
 from backend.tools.human_handover import human_handover_tool
 
 
@@ -27,10 +26,8 @@ logging.basicConfig(level=logging.INFO,
 logger = logging.getLogger("voicerag")
 
 # ---------------------------------------------------------------------
-# ⇣  CUSTOMER PROFILES  ⇣
+# ⇣  VODAFONE CUSTOMER PROFILES  ⇣
 # ---------------------------------------------------------------------
-# Ooredoo
-#
 # PROFILES = {
 #     "+97451117331": """**Name:** Vlad Radu
 # * **Phone:** +974 5111 7331
@@ -261,8 +258,7 @@ async def create_app():
     logger.info("HANDOVER: Starting human handover tool configuration")
 
     # Human handover tool - only add if agent phone number is configured
-    # agent_phone = os.environ.get("AGENT_PHONE_NUMBER","+97471881000")
-    agent_phone = "+97450579433"   # <- hard-wire for testing
+    agent_phone = os.environ.get("AGENT_PHONE_NUMBER", "+97450579433")
     print(f"HANDOVER: Agent phone configured as: {agent_phone}")
     logger.info(f"HANDOVER: Agent phone configured as: {agent_phone}")
 
@@ -377,6 +373,7 @@ async def create_app():
 
     # ----------  INBOUND CALL (Event Grid)  --------------------------
     async def incoming_call_handler(request):
+        print(f"\n🔵 INCOMING_CALL_HANDLER at /acs/incoming-call CALLED!")
         try:
             request_body = await request.json()
             print(
@@ -394,8 +391,14 @@ async def create_app():
                     return web.json_response({"validationResponse": ev.data["validationCode"]})
 
                 if ev.event_type == "Microsoft.Communication.IncomingCall":
+                    print(f"\n{'='*80}")
+                    print(f"CALL_EVENT: [DEBUG] IncomingCall Event Received")
+                    print(f"{'='*80}")
                     print(
-                        f"CALL_TRACKING: Processing incoming call - previous call ID: {rtmt.current_call_connection_id}")
+                        f"CALL_EVENT: [DEBUG] Previous RTMT Call ID: {rtmt.current_call_connection_id}")
+                    print(f"CALL_EVENT: [DEBUG] Event Data: {ev.data}")
+                    print(f"{'='*80}\n")
+
                     logger.info(
                         f"CALL_TRACKING: Processing incoming call - previous call ID: {rtmt.current_call_connection_id}")
 
@@ -406,12 +409,34 @@ async def create_app():
 
                     rtmt.system_message = PROFILES.get(
                         caller_id, "") + "\n" + inbound_prompt
+
+                    print(f"\n{'='*80}")
+                    print(
+                        f"CALL_EVENT: [DEBUG] About to call handle_incoming_call")
+                    print(f"{'='*80}\n")
+
                     call_connection_id = await caller.handle_incoming_call(ev.data, acs_callback_url)
+
+                    print(f"\n{'='*80}")
+                    print(f"CALL_EVENT: [DEBUG] handle_incoming_call Returned")
+                    print(f"{'='*80}")
+                    print(
+                        f"CALL_EVENT: [DEBUG] Call Connection ID returned: {call_connection_id}")
+                    print(
+                        f"CALL_EVENT: [DEBUG] Call Connection ID type: {type(call_connection_id)}")
+                    print(f"{'='*80}\n")
 
                     # Store the call connection ID for tools to access
                     rtmt.current_call_connection_id = call_connection_id
+
+                    print(f"\n{'='*80}")
                     print(
-                        f"CALL_TRACKING: NEW CALL - Set current call connection ID: {call_connection_id}")
+                        f"CALL_EVENT: [DEBUG] RTMT Call ID Updated (IncomingCall)")
+                    print(f"{'='*80}")
+                    print(
+                        f"CALL_EVENT: [DEBUG] RTMT current_call_connection_id: {rtmt.current_call_connection_id}")
+                    print(f"{'='*80}\n")
+
                     logger.info(
                         f"CALL_TRACKING: NEW CALL - Set current call connection ID: {call_connection_id}")
             return web.Response(status=200)
@@ -421,6 +446,7 @@ async def create_app():
 
     # ----------  CALL EVENTS (PSTN life-cycle)  ----------------------
     async def call_event_handler(request):
+        print(f"\n🟢 CALL_EVENT_HANDLER at /acs/call-events CALLED!")
         try:
             request_body = await request.json()
             print(
@@ -439,14 +465,31 @@ async def create_app():
                         f"ACS-CreateCallFailed: {ce.data.get('resultInformation')}")
                 elif ce.type == "Microsoft.Communication.CallConnected":
                     call_id = ce.data["callConnectionId"]
+
+                    print(f"\n{'='*80}")
+                    print(f"CALL_EVENT: [DEBUG] CallConnected Event Received")
+                    print(f"{'='*80}")
+                    print(f"CALL_EVENT: [DEBUG] Call Connection ID: {call_id}")
                     print(
-                        f"CALL_TRACKING: Call connected - ID: {call_id}, Previous ID: {rtmt.current_call_connection_id}")
+                        f"CALL_EVENT: [DEBUG] Previous RTMT Call ID: {rtmt.current_call_connection_id}")
+                    print(f"CALL_EVENT: [DEBUG] Event Data: {ce.data}")
+                    print(f"{'='*80}\n")
+
                     logger.info(
                         f"CALL_TRACKING: Call connected - ID: {call_id}, Previous ID: {rtmt.current_call_connection_id}")
+
                     # Update the current call connection ID
                     rtmt.current_call_connection_id = call_id
+
+                    print(f"\n{'='*80}")
+                    print(f"CALL_EVENT: [DEBUG] RTMT Call ID Updated")
+                    print(f"{'='*80}")
                     print(
-                        f"CALL_TRACKING: Updated RTMT current call ID to: {call_id}")
+                        f"CALL_EVENT: [DEBUG] New RTMT current_call_connection_id: {rtmt.current_call_connection_id}")
+                    print(
+                        f"CALL_EVENT: [DEBUG] Call is now active and ready for operations")
+                    print(f"{'='*80}\n")
+
                     logger.info(
                         f"CALL_TRACKING: Updated RTMT current call ID to: {call_id}")
                     # TODO: TTS functionality temporarily disabled to simplify transfer testing
@@ -485,6 +528,90 @@ async def create_app():
                         f"CALL_TRACKING: Transfer successful - call may be handed off")
                     logger.info(
                         f"CALL_TRACKING: Transfer successful - call may be handed off")
+
+                elif ce.type == "Microsoft.Communication.ParticipantsUpdated":
+                    # ═══════════════════════════════════════════════════════════════════════
+                    # AI RESUMPTION: Detect when human agent disconnects
+                    # ═══════════════════════════════════════════════════════════════════════
+                    # This event is triggered when participants join or leave the call.
+                    # We use it to detect when human agent disconnects so AI can resume.
+                    #
+                    # Flow:
+                    # 1. Customer requests human agent → AI enables silent observer mode
+                    # 2. Human agent joins and assists customer
+                    # 3. Human agent hangs up → ParticipantsUpdated event fired
+                    # 4. We detect agent is no longer in participants list
+                    # 5. AI resumption is triggered with conversation context
+                    #
+                    # This provides seamless customer experience - if agent disconnects,
+                    # AI automatically resumes with full context of human conversation.
+                    # ═══════════════════════════════════════════════════════════════════════
+
+                    call_id = ce.data.get("callConnectionId", "unknown")
+                    participants = ce.data.get("participants", [])
+
+                    print(
+                        f"CALL_TRACKING: ParticipantsUpdated - call ID: {call_id}, participant count: {len(participants)}")
+                    logger.info(
+                        f"CALL_TRACKING: ParticipantsUpdated - call ID: {call_id}, participant count: {len(participants)}")
+
+                    # Check if we're in silent observer mode (AI monitoring human-customer conversation)
+                    if rtmt.is_silent_observer and rtmt.human_agent_connected:
+                        print(
+                            f"CALL_TRACKING: In silent observer mode - checking for agent disconnect")
+                        logger.info(
+                            f"CALL_TRACKING: In silent observer mode - checking for agent disconnect")
+
+                        # Get agent phone number from environment
+                        agent_phone_number = os.getenv(
+                            "AGENT_PHONE_NUMBER", "+97450579433")
+
+                        # Check if agent is still in the call
+                        agent_still_connected = False
+                        for participant in participants:
+                            # Check participant identifier
+                            identifier = participant.get("identifier", {})
+                            phone_number = identifier.get(
+                                "phoneNumber", {}).get("value", "")
+
+                            # Normalize phone numbers for comparison (remove +, spaces, etc.)
+                            normalized_participant = phone_number.replace(
+                                "+", "").replace(" ", "").replace("-", "")
+                            normalized_agent = agent_phone_number.replace(
+                                "+", "").replace(" ", "").replace("-", "")
+
+                            if normalized_participant == normalized_agent:
+                                agent_still_connected = True
+                                print(
+                                    f"CALL_TRACKING: Agent {agent_phone_number} still in call")
+                                logger.info(
+                                    f"CALL_TRACKING: Agent {agent_phone_number} still in call")
+                                break
+
+                        # If agent disconnected, resume AI conversation
+                        if not agent_still_connected:
+                            print(
+                                f"CALL_TRACKING: Agent {agent_phone_number} has disconnected - resuming AI conversation")
+                            logger.info(
+                                f"CALL_TRACKING: Agent {agent_phone_number} has disconnected - resuming AI conversation")
+
+                            # Request AI resumption - this will be handled in the WebSocket message loop
+                            rtmt.request_ai_resumption()
+
+                            print(
+                                f"CALL_TRACKING: AI resumption requested successfully")
+                            logger.info(
+                                f"CALL_TRACKING: AI resumption requested successfully")
+                        else:
+                            print(
+                                f"CALL_TRACKING: Agent still connected - remaining in silent observer mode")
+                            logger.info(
+                                f"CALL_TRACKING: Agent still connected - remaining in silent observer mode")
+                    else:
+                        print(
+                            f"CALL_TRACKING: Not in silent observer mode - ignoring ParticipantsUpdated")
+                        logger.debug(
+                            f"CALL_TRACKING: Not in silent observer mode - ignoring ParticipantsUpdated")
             return web.Response(status=200)
         except Exception as exc:
             logger.error(f"call_event_handler: {exc}")

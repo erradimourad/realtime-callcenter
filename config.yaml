@@ -5,7 +5,7 @@
 conversation:
   # REQUIRED: Phone number to transfer calls to when customer requests human agent
   # This should be a valid phone number that can receive calls
-  agent_phone_number: "+97451117331"  # UPDATE THIS with your agent's phone number
+  agent_phone_number: "+97450579433"  # UPDATE THIS with your agent's phone number
   
   # Bot identity
   bot_company: "Vodafone Customer Service"

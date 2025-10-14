@@ -2,6 +2,10 @@ FROM python:3.12-slim AS builder
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE 1
 ENV PYTHONUNBUFFERED 1
+
+# Force rebuild timestamp
+# Build: 2025-10-14 12:10:00
+
 RUN apt-get update && apt-get install -y \
   build-essential \
   curl \

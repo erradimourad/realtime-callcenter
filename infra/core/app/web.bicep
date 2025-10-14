@@ -12,6 +12,7 @@ param communicationServicePhoneNumber string
 param serviceName string = 'web'
 param imageName string
 param openaiName string
+param workloadProfileName string = ''
 
 resource userIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' existing = {
   name: identityName
@@ -27,8 +28,9 @@ resource app 'Microsoft.App/containerApps@2023-04-01-preview' = {
   }
   properties: {
     managedEnvironmentId: containerAppsEnvironment.id
+    workloadProfileName: !empty(workloadProfileName) ? workloadProfileName : null
     configuration: {
-      activeRevisionsMode: 'single'     
+      activeRevisionsMode: 'single'
       ingress: {
         external: true
         targetPort: 8000
@@ -71,11 +73,11 @@ resource app 'Microsoft.App/containerApps@2023-04-01-preview' = {
               name: 'OPENAI_API_TYPE'
               value: 'azure'
             }
-            { 
+            {
               name: 'ACS_SOURCE_NUMBER'
-              value: communicationServicePhoneNumber 
+              value: communicationServicePhoneNumber
             }
-            { 
+            {
               name: 'ACS_CONNECTION_STRING'
               value: communicationService.listKeys().primaryConnectionString
             }
@@ -90,19 +92,19 @@ resource app 'Microsoft.App/containerApps@2023-04-01-preview' = {
             {
               name: 'AZURE_SEARCH_API_KEY'
               value: 'Set by Deployment Script'
-            }  
+            }
             {
               name: 'AZURE_SEARCH_ENDPOINT'
               value: 'https://${searchService.name}.search.windows.net'
-            }  
+            }
             {
               name: 'AZURE_SEARCH_INDEX'
               value: 'Set by Deployment Script'
-            }  
+            }
             {
               name: 'AZURE_SEARCH_SEMANTIC_CONFIGURATION'
               value: 'Set by Deployment Script'
-            }   
+            }
             {
               name: 'AZURE_STORAGE_CONNECTION_STRING'
               value: 'DefaultEndpointsProtocol=https;AccountName=${storageAccount.name};AccountKey=${storageAccount.listKeys().keys[0].value}'
@@ -148,7 +150,7 @@ resource applicationInsights 'Microsoft.Insights/components@2020-02-02' existing
 }
 
 resource storageAccount 'Microsoft.Storage/storageAccounts@2023-05-01' existing = {
-  name: storageAccountName 
+  name: storageAccountName
 }
 
 output uri string = 'https://${app.properties.configuration.ingress.fqdn}'

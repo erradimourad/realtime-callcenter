@@ -18,6 +18,28 @@ param openaiName string = ''
 param containerAppsEnvironmentName string = ''
 param containerRegistryName string = ''
 
+@description('Enable dedicated workload profiles for Container Apps Environment')
+param enableDedicatedWorkloadProfiles bool = true
+
+@description('Workload profile type for dedicated mode')
+@allowed([
+  'D4' // 4 vCPU, 16 GiB memory
+  'D8' // 8 vCPU, 32 GiB memory
+  'D16' // 16 vCPU, 64 GiB memory
+  'D32' // 32 vCPU, 128 GiB memory
+])
+param workloadProfileType string = 'D4'
+
+@description('Minimum number of dedicated instances')
+@minValue(1)
+@maxValue(100)
+param workloadProfileMinimumCount int = 1
+
+@description('Maximum number of dedicated instances')
+@minValue(1)
+@maxValue(100)
+param workloadProfileMaximumCount int = 3
+
 // param searchEndpoint string = ''
 param searchServiceName string = ''
 param searchServiceLocation string = ''
@@ -65,7 +87,11 @@ var abbrs = loadJsonContent('./abbreviations.json')
 var resourceToken = toLower(uniqueString(subscription().id, environmentName, location))
 
 var aiSearchIndexDeploymentScriptName = 'aiSearchIndexDeploymentScript-${resourceToken}'
-var tags = { 'azd-env-name': environmentName, 'app': 'audio-agents', 'tracing': 'yes' }
+var tags = {
+  'azd-env-name': environmentName
+  app: 'audio-agents'
+  tracing: 'yes'
+}
 var principalType = 'User'
 
 param logAnalyticsName string = ''
@@ -84,7 +110,7 @@ param modelDeployments array = [
       capacity: 1
     }
     model: {
-      format: 'OpenAI'      
+      format: 'OpenAI'
       name: completionModelName
       version: completionModelVersion
     }
@@ -110,19 +136,26 @@ resource resourceGroup 'Microsoft.Resources/resourceGroups@2021-04-01' = {
   tags: tags
 }
 
-
 // Container apps host (including container registry)
 module containerApps './core/host/container-apps.bicep' = {
   name: 'container-apps'
   scope: resourceGroup
   params: {
     name: 'app'
-    containerAppsEnvironmentName: !empty(containerAppsEnvironmentName) ? containerAppsEnvironmentName : '${abbrs.appManagedEnvironments}${resourceToken}'
-    containerRegistryName: !empty(containerRegistryName) ? containerRegistryName : '${abbrs.containerRegistryRegistries}${resourceToken}'
+    containerAppsEnvironmentName: !empty(containerAppsEnvironmentName)
+      ? containerAppsEnvironmentName
+      : '${abbrs.appManagedEnvironments}${resourceToken}'
+    containerRegistryName: !empty(containerRegistryName)
+      ? containerRegistryName
+      : '${abbrs.containerRegistryRegistries}${resourceToken}'
     location: location
     logAnalyticsWorkspaceName: monitoring.outputs.logAnalyticsWorkspaceName
     applicationInsightsName: monitoring.outputs.applicationInsightsName
     identityName: '${abbrs.managedIdentityUserAssignedIdentities}api-agents'
+    enableDedicatedWorkloadProfiles: enableDedicatedWorkloadProfiles
+    workloadProfileType: workloadProfileType
+    workloadProfileMinimumCount: workloadProfileMinimumCount
+    workloadProfileMaximumCount: workloadProfileMaximumCount
   }
 }
 
@@ -138,15 +171,18 @@ module openai './ai/openai.bicep' = {
   }
 }
 
-
 module monitoring './core/monitor/monitoring.bicep' = {
   name: 'monitoring'
   scope: resourceGroup
   params: {
     location: location
     tags: tags
-    logAnalyticsName: !empty(logAnalyticsName) ? logAnalyticsName : '${abbrs.operationalInsightsWorkspaces}${resourceToken}'
-    applicationInsightsName: !empty(applicationInsightsName) ? applicationInsightsName : '${abbrs.insightsComponents}${resourceToken}'
+    logAnalyticsName: !empty(logAnalyticsName)
+      ? logAnalyticsName
+      : '${abbrs.operationalInsightsWorkspaces}${resourceToken}'
+    applicationInsightsName: !empty(applicationInsightsName)
+      ? applicationInsightsName
+      : '${abbrs.insightsComponents}${resourceToken}'
   }
 }
 
@@ -164,13 +200,12 @@ module security 'core/security/security-main.bicep' = {
   }
 }
 
-
-module searchService 'br/public:avm/res/search/search-service:0.7.1' =  {
+module searchService 'br/public:avm/res/search/search-service:0.7.1' = {
   name: 'search-service'
   scope: resourceGroup
   params: {
     name: !empty(searchServiceName) ? searchServiceName : '${abbrs.searchSearchServices}${resourceToken}'
-    location:  !empty(searchServiceLocation) ? searchServiceLocation : location
+    location: !empty(searchServiceLocation) ? searchServiceLocation : location
     tags: tags
     disableLocalAuth: false
     authOptions: {
@@ -208,7 +243,6 @@ module searchService 'br/public:avm/res/search/search-service:0.7.1' =  {
     ]
   }
 }
-
 
 module storage 'br/public:avm/res/storage/storage-account:0.9.1' = {
   name: 'storage'
@@ -250,12 +284,12 @@ module storage 'br/public:avm/res/storage/storage-account:0.9.1' = {
         roleDefinitionIdOrName: 'Storage Blob Data Reader'
         principalId: principalId
         principalType: principalType
-      } 
+      }
       {
         roleDefinitionIdOrName: 'Storage Blob Data Contributor'
         principalId: principalId
         principalType: principalType
-      }      
+      }
     ]
   }
 }
@@ -264,11 +298,11 @@ module communicationService 'core/communicationservice/communication-services.bi
   name: 'communicationservice'
   scope: resourceGroup
   params: {
-      communicationServiceName: !empty(acsServiceName) ? acsServiceName : '${abbrs.azureCommunicationService}${resourceToken}'
+    communicationServiceName: !empty(acsServiceName)
+      ? acsServiceName
+      : '${abbrs.azureCommunicationService}${resourceToken}'
   }
 }
-
-
 
 module aiSearchIndexDeploymentScript 'br/public:avm/res/resources/deployment-script:0.4.0' = {
   name: 'aiSearchIndexDeploymentScript'
@@ -290,16 +324,10 @@ module aiSearchIndexDeploymentScript 'br/public:avm/res/resources/deployment-scr
   }
 }
 
-resource storageAccount 'Microsoft.Storage/storageAccounts@2023-05-01' existing = {
-  name: storageAccountName
-  scope: resourceGroup
-}
-
 // Outputs
 output ACS_CONNECTION_STRING string = communicationService.outputs.primaryConnectionString
 output ACS_ENDPOINT string = communicationService.outputs.endpoint
 output ACS_SERVICE_NAME string = communicationService.outputs.communicationServiceName
-
 
 output AZURE_LOCATION string = location
 output AZURE_AI_SERVICE_LOCATION string = openai.outputs.location
@@ -320,7 +348,7 @@ output APPLICATIONINSIGHTS_CONNECTION_STRING string = monitoring.outputs.applica
 output APPLICATIONINSIGHTS_NAME string = monitoring.outputs.applicationInsightsName
 output PRINCIPAL_ID string = principalId
 
-output AZURE_STORAGE_ENDPOINT string = 'https://${storage.outputs.name}.blob.core.windows.net/'
+output AZURE_STORAGE_ENDPOINT string = 'https://${storage.outputs.name}.blob.${environment().suffixes.storage}/'
 output AZURE_STORAGE_ACCOUNT string = storage.outputs.name
 
 output AZURE_STORAGE_CONTAINER string = storageContainerName
@@ -331,6 +359,11 @@ output AZURE_SEARCH_IDENTIFIER_FIELD string = searchIdentifierField
 output AZURE_SEARCH_CONTENT_FIELD string = searchContentField
 output AZURE_SEARCH_TITLE_FIELD string = searchTitleField
 output AZURE_SEARCH_EMBEDDING_FIELD string = searchEmbeddingField
+
+// Container Apps outputs
+output AZURE_CONTAINER_ENVIRONMENT_NAME string = containerApps.outputs.environmentName
+output AZURE_CONTAINER_REGISTRY_ENDPOINT string = containerApps.outputs.registryLoginServer
+output AZURE_WORKLOAD_PROFILE_NAME string = containerApps.outputs.workloadProfileName
 output AZURE_SEARCH_USE_VECTOR_QUERY bool = searchUseVectorQuery
 // #disable-next-line outputs-should-not-contain-secrets
 // output AZURE_SEARCH_API_KEY string = aiSearch.listAdminKeys().primaryKey
