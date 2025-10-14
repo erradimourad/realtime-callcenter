@@ -194,19 +194,39 @@ async def create_app():
     llm_credential = cred if not llm_key else AzureKeyCredential(llm_key)
 
     # -------------  Azure AI Search (optional)  ----------------------
-    # search_client: Optional[SearchClient] = None
-    # se_ep   = os.environ.get("AZURE_SEARCH_ENDPOINT")
-    # se_idx  = os.environ.get("AZURE_SEARCH_INDEX")
-    # se_key  = os.environ.get("AZURE_SEARCH_API_KEY")
-    # se_conf = os.environ.get("AZURE_SEARCH_SEMANTIC_CONFIGURATION")
-    # if all([se_ep, se_idx, se_key, se_conf]):
-    #     search_client = SearchClient(
-    #         se_ep, se_idx, AzureKeyCredential(se_key), user_agent="RTMiddleTier"
-    #     )
-    # else:
-    #     logger.warning("Azure AI Search is not configured")
-    search_client = None         # <- keep it hard-wired to None
+    # Check if Azure AI Search should be enabled via environment variable
+    USE_AZURE_SEARCH = os.getenv("USE_AZURE_SEARCH", "false").lower() == "true"
+
+    search_client: Optional[SearchClient] = None
     se_conf = None
+    se_idx = None
+
+    if USE_AZURE_SEARCH:
+        print("🔍 Azure AI Search is ENABLED - will use knowledge base for responses")
+        logger.info(
+            "Azure AI Search is ENABLED - will use knowledge base for responses")
+
+        se_ep = os.environ.get("AZURE_SEARCH_ENDPOINT")
+        se_idx = os.environ.get("AZURE_SEARCH_INDEX")
+        se_key = os.environ.get("AZURE_SEARCH_API_KEY")
+        se_conf = os.environ.get(
+            "AZURE_SEARCH_SEMANTIC_CONFIGURATION", "default")
+
+        if all([se_ep, se_idx, se_key]):
+            search_client = SearchClient(
+                se_ep, se_idx, AzureKeyCredential(se_key), user_agent="RTMiddleTier"
+            )
+            print(f"✅ Connected to Azure AI Search index: {se_idx}")
+            logger.info(f"Connected to Azure AI Search index: {se_idx}")
+        else:
+            print(
+                "⚠️ USE_AZURE_SEARCH is enabled but credentials are missing - falling back to hardcoded prompts")
+            logger.warning(
+                "Azure AI Search credentials missing - falling back to hardcoded prompts")
+    else:
+        print("📝 Azure AI Search is DISABLED - using hardcoded system prompts")
+        logger.info(
+            "Azure AI Search is DISABLED - using hardcoded system prompts")
     # -------------  ACS / PSTN  --------------------------------------
     acs_source_number = os.environ.get("ACS_SOURCE_NUMBER")
     acs_connection_string = os.environ.get("ACS_CONNECTION_STRING")
@@ -236,9 +256,35 @@ async def create_app():
     inbound_prompt = await _load("system_prompt_vodafone_inbound.md")
     outbound_prompt = await _load("system_prompt_vodafone_outbound.md")
 
+    # -------------  System Message Configuration  --------------------
+    # Determine which system message to use based on Azure AI Search setting
+    if USE_AZURE_SEARCH and search_client:
+        print("📚 Loading AI Search-optimized system prompt...")
+        logger.info("Loading AI Search-optimized system prompt")
+        # Use a generic system prompt that works with knowledge base search
+        system_message = """You are a helpful Vodafone Qatar customer service AI assistant with access to a comprehensive knowledge base.
+
+When assisting customers:
+1. Use the 'search' tool to find relevant information in the knowledge base about products, services, plans, and policies
+2. Always use the 'report_grounding' tool to cite your sources when providing information from the knowledge base
+3. Provide accurate, helpful responses based on the search results
+4. If you cannot find information in the knowledge base, politely let the customer know and offer to transfer them to a human agent
+5. Be professional, friendly, and efficient
+
+Always cite your sources when using information from the knowledge base to ensure transparency and accuracy."""
+        print("✅ Using AI Search-optimized system prompt")
+        logger.info("Using AI Search-optimized system prompt")
+    else:
+        print("📝 Loading hardcoded brand-specific system prompt...")
+        logger.info("Loading hardcoded brand-specific system prompt")
+        # Use the existing hardcoded inbound prompt as default
+        system_message = inbound_prompt
+        print("✅ Using hardcoded Vodafone inbound prompt")
+        logger.info("Using hardcoded Vodafone inbound prompt")
+
     # -------------  RTMiddleTier  ------------------------------------
     rtmt = RTMiddleTier(llm_endpoint, llm_deployment, llm_credential)
-    rtmt.system_message = inbound_prompt     # default persona
+    rtmt.system_message = system_message
 
     # Store caller instance in rtmt for tools to access
     rtmt.acs_caller = caller
@@ -247,11 +293,24 @@ async def create_app():
     if caller:
         caller._rtmt_instance = rtmt
 
-    # if search_client:
-    #     rtmt.tools["search"]           = search_tool(search_client, se_conf)
-    #     rtmt.tools["report_grounding"] = report_grounding_tool(search_client)
+    # -------------  Tool Registration  -------------------------------
+    # Register Azure AI Search tools if enabled
+    if USE_AZURE_SEARCH and search_client:
+        print("🔍 Registering Azure AI Search tools...")
+        logger.info("Registering Azure AI Search tools")
+        rtmt.tools["search"] = search_tool(search_client, se_conf)
+        rtmt.tools["report_grounding"] = report_grounding_tool(search_client)
+        print("✅ Registered 'search' and 'report_grounding' tools")
+        logger.info("Registered 'search' and 'report_grounding' tools")
+    else:
+        print("📝 Skipping Azure AI Search tools (disabled or not configured)")
+        logger.info("Skipping Azure AI Search tools")
 
+    # Always register support ticket tool
     rtmt.tools["create_support_ticket"] = support_ticket_tool()
+    print("✅ Registered 'create_support_ticket' tool")
+    logger.info("Registered 'create_support_ticket' tool")
+
     # rtmt.tools["send_sms"]              = send_sms_tool()
 
     print("HANDOVER: Starting human handover tool configuration")
@@ -284,6 +343,28 @@ async def create_app():
         print("HANDOVER: Human handover tool disabled - no AGENT_PHONE_NUMBER configured")
         logger.warning(
             "HANDOVER: Human handover tool disabled - no AGENT_PHONE_NUMBER configured")
+
+    # -------------  Configuration Summary  ---------------------------
+    tool_names = list(rtmt.tools.keys())
+    print("\n" + "="*60)
+    print("🚀 RTMiddleTier Configuration Summary")
+    print("="*60)
+    print(
+        f"📝 Azure AI Search:        {'ENABLED ✅' if USE_AZURE_SEARCH and search_client else 'DISABLED ❌'}")
+    if USE_AZURE_SEARCH and search_client:
+        print(f"   └─ Index:               {se_idx}")
+        print(f"   └─ Semantic Config:     {se_conf or 'default'}")
+    print(
+        f"📞 Human Handover:         {'ENABLED ✅' if 'talk_to_human' in tool_names else 'DISABLED ❌'}")
+    if 'talk_to_human' in tool_names:
+        print(f"   └─ Agent Phone:         {agent_phone}")
+    print(f"🛠️  Registered Tools:       {len(tool_names)}")
+    print(f"   └─ {', '.join(tool_names)}")
+    print(
+        f"💬 System Message Mode:    {'AI Search' if USE_AZURE_SEARCH and search_client else 'Hardcoded Prompts'}")
+    print("="*60 + "\n")
+    logger.info(
+        f"RTMiddleTier initialized with {len(tool_names)} tools: {', '.join(tool_names)}")
 
     print(f"HANDOVER: Final tool registry: {list(rtmt.tools.keys())}")
     logger.info(f"HANDOVER: Final tool registry: {list(rtmt.tools.keys())}")

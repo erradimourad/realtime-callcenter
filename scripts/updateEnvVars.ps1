@@ -35,7 +35,8 @@ az containerapp update `
     "AZURE_RESOURCE_GROUP=rg-vodafone-sdbx-001" `
     "AZURE_SUBSCRIPTION_ID=fa8d09bf-b9b7-469d-ab8c-c3a39266139b" `
     "AZURE_TENANT_ID=be5a65e1-a2ce-45e6-b5b7-31ba7a4e134f" `
-    "PRINCIPAL_ID=2df0ef74-cff9-4ee5-b1e9-f0e47589bd52"
+    "PRINCIPAL_ID=2df0ef74-cff9-4ee5-b1e9-f0e47589bd52" `
+    "USE_AZURE_SEARCH=true"
 
 Write-Host ""
 Write-Host "✅ Environment variables updated successfully!" -ForegroundColor Green
