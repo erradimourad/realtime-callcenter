@@ -1,0 +1,142 @@
+[
+  {
+    "value": "ffec6da3-f8ae-4412-a852-2813f5ad3e1f",
+    "name": "AZURE_CLIENT_ID"
+  },
+  {
+    "value": "InstrumentationKey=763b668f-0211-47b5-9a4d-53adf86f2bf5;IngestionEndpoint=https://switzerlandnorth-0.in.applicationinsights.azure.com/;LiveEndpoint=https://switzerlandnorth.livediagnostics.monitor.azure.com/;ApplicationId=e31aa945-b545-460a-82ff-7f4100f6f24b",
+    "name": "APPLICATIONINSIGHTS_CONNECTION_STRING"
+  },
+  {
+    "value": "https://oai-egf5hexqhuzr5.openai.azure.com/",
+    "name": "AZURE_OPENAI_ENDPOINT"
+  },
+  {
+    "value": "gpt-4o-realtime-preview",
+    "name": "AZURE_OPENAI_COMPLETION_DEPLOYMENT_NAME"
+  },
+  {
+    "value": "2024-10-01-preview",
+    "name": "AZURE_OPENAI_VERSION"
+  },
+  {
+    "value": "azure",
+    "name": "OPENAI_API_TYPE"
+  },
+  {
+    "value": "endpoint=https://acs-egf5hexqhuzr5.unitedstates.communication.azure.com/;accesskey=ERMet8bercAv1kGJCaQgLRB4GJQ6nWE4X9YjrPblG8lw0Qm6xwIbJQQJ99BJACULyCpyZDGdAAAAAZCSTLNk",
+    "name": "ACS_CONNECTION_STRING"
+  },
+  {
+    "value": "https://acs-egf5hexqhuzr5.communication.azure.com",
+    "name": "ACS_ENDPOINT"
+  },
+  {
+    "value": "acs-egf5hexqhuzr5",
+    "name": "ACS_SERVICE_NAME"
+  },
+  {
+    "value": "/api/callbacks",
+    "name": "ACS_CALLBACK_PATH"
+  },
+  {
+    "value": "/ws",
+    "name": "ACS_MEDIA_STREAMING_WEBSOCKET_PATH"
+  },
+  {
+    "value": "https://srch-egf5hexqhuzr5.search.windows.net",
+    "name": "AZURE_SEARCH_ENDPOINT"
+  },
+  {
+    "value": "voicerag-intvect",
+    "name": "AZURE_SEARCH_INDEX"
+  },
+  {
+    "value": "default",
+    "name": "AZURE_SEARCH_SEMANTIC_CONFIGURATION"
+  },
+  {
+    "value": "DefaultEndpointsProtocol=https;AccountName=stegf5hexqhuzr5;AccountKey=pCoBr/isYDxEm0aEqFz79OGGCpbRoxzHL2fze8pT1WK7+GO1ply1HxwQwxgfO86k+VsaPuGIKWA8+AStAN4ZMw==;EndpointSuffix=core.windows.net",
+    "name": "AZURE_STORAGE_CONNECTION_STRING"
+  },
+  {
+    "value": "stegf5hexqhuzr5",
+    "name": "AZURE_STORAGE_ACCOUNT"
+  },
+  {
+    "value": "content",
+    "name": "AZURE_STORAGE_CONTAINER"
+  },
+  {
+    "value": "true",
+    "name": "USE_AZURE_SEARCH"
+  },
+  {
+    "value": "df7b6408731d4ee0b953d1d0e72f4ccc",
+    "name": "AZURE_OPENAI_API_KEY"
+  },
+  {
+    "value": "gpt-4o-realtime-preview",
+    "name": "AZURE_OPENAI_COMPLETION_MODEL"
+  },
+  {
+    "value": "text-embedding-3-large",
+    "name": "AZURE_OPENAI_EMBEDDING_DEPLOYMENT"
+  },
+  {
+    "value": "text-embedding-3-large",
+    "name": "AZURE_OPENAI_EMBEDDING_MODEL"
+  },
+  {
+    "value": "chunk",
+    "name": "AZURE_SEARCH_CONTENT_FIELD"
+  },
+  {
+    "value": "text_vector",
+    "name": "AZURE_SEARCH_EMBEDDING_FIELD"
+  },
+  {
+    "value": "chunk_id",
+    "name": "AZURE_SEARCH_IDENTIFIER_FIELD"
+  },
+  {
+    "value": "title",
+    "name": "AZURE_SEARCH_TITLE_FIELD"
+  },
+  {
+    "value": true,
+    "name": "AZURE_SEARCH_USE_VECTOR_QUERY"
+  },
+  {
+    "value": "https://stegf5hexqhuzr5.blob.core.windows.net/",
+    "name": "AZURE_STORAGE_ENDPOINT"
+  },
+  {
+    "value": "rg-vodafone-sdbx-tf02",
+    "name": "AZURE_ENV_NAME"
+  },
+  {
+    "value": "westeurope",
+    "name": "AZURE_LOCATION"
+  },
+  {
+    "value": "eastus2",
+    "name": "AZURE_AI_SERVICE_LOCATION"
+  },
+  {
+    "value": "rg-vodafone-sdbx-tf02",
+    "name": "AZURE_RESOURCE_GROUP"
+  },
+  {
+    "value": "fa8d09bf-b9b7-469d-ab8c-c3a39266139b",
+    "name": "AZURE_SUBSCRIPTION_ID"
+  },
+  {
+    "value": "be5a65e1-a2ce-45e6-b5b7-31ba7a4e134f",
+    "name": "AZURE_TENANT_ID"
+  },
+  {
+    "value": "2df0ef74-cff9-4ee5-b1e9-f0e47589bd52",
+    "name": "PRINCIPAL_ID"
+  }
+]

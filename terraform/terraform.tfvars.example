@@ -1,0 +1,44 @@
+# Example terraform.tfvars file
+# Copy this file to terraform.tfvars and customize the values
+
+# Required: Environment name
+environment_name = "vodafone-sdbx"
+
+# Required: Primary Azure region
+location = "swedencentral"
+
+# Optional: Azure OpenAI location (if different from primary location)
+# ai_resource_location = "eastus2"
+
+# Optional: Your user principal ID for role assignments
+# Get it with: az ad signed-in-user show --query id -o tsv
+# principal_id = "00000000-0000-0000-0000-000000000000"
+
+# Optional: Custom resource names (leave empty for auto-generation)
+# resource_group_name             = "rg-vodafone-sdbx-001"
+# container_registry_name         = "crwgjfgaa3gl3d6"
+# container_apps_environment_name = "cae-wgjfgaa3gl3d6"
+# openai_name                     = "oai-wgjfgaa3gl3d6"
+# search_service_name             = "srch-wgjfgaa3gl3d6"
+# storage_account_name            = "stwgjfgaa3gl3d6"
+
+# Optional: Container Apps workload profile settings
+enable_dedicated_workload_profiles = true
+workload_profile_type              = "D4"
+workload_profile_minimum_count     = 1
+workload_profile_maximum_count     = 3
+
+# Optional: OpenAI model configuration
+# completion_deployment_model_name = "gpt-4o-realtime-preview"
+# completion_model_name            = "gpt-4o-realtime-preview"
+# completion_model_version         = "2024-12-17"
+# embed_model                      = "text-embedding-3-large"
+# embedding_deployment_capacity    = 30
+
+# Optional: Azure AI Search configuration
+search_service_sku_name = "standard"
+# search_service_location = "eastus"
+# search_index_name       = "voicerag-intvect"
+
+# Optional: Storage configuration
+# storage_container_name = "content"
