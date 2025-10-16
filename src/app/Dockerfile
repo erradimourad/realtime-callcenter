@@ -3,8 +3,11 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE 1
 ENV PYTHONUNBUFFERED 1
 
-# Force rebuild timestamp
-# Build: 2025-10-14 12:10:00
+# Force rebuild timestamp - WebSocket Fix + Caller Number Feature
+ENV PYTHONUNBUFFERED 1
+
+ARG BUILD_TIMESTAMP="Build: 2025-10-16 00:30:00 (Refactored transcript code: added semantic methods in TranscriptManager, cleaner interfaces in RTMiddleTier)"
+
 
 RUN apt-get update && apt-get install -y \
   build-essential \

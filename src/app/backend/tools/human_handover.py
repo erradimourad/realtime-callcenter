@@ -213,16 +213,8 @@ async def _talk_to_human_tool(args: Dict[str, Any]) -> ToolResult:
         logger.info(
             "HANDOVER_TOOL: Skipping TTS playback - proceeding directly to transfer")
 
-        # Mark this call as being transferred BEFORE initiating transfer to prevent duplicates
-        if hasattr(_acs_caller, '_rtmt_instance') and _acs_caller._rtmt_instance:
-            rtmt = _acs_caller._rtmt_instance
-            if not hasattr(rtmt, '_transferred_calls'):
-                rtmt._transferred_calls = set()
-            rtmt._transferred_calls.add(call_connection_id)
-            print(
-                f"HANDOVER_TOOL: Marked call {call_connection_id} as being transferred")
-            logger.info(
-                f"HANDOVER_TOOL: Marked call {call_connection_id} as being transferred")
+        # NOTE: We mark the call as transferred AFTER successful transfer, not before
+        # This allows retries if the transfer fails
 
         # Perform the actual call transfer with improved strategy
         print(
@@ -230,12 +222,12 @@ async def _talk_to_human_tool(args: Dict[str, Any]) -> ToolResult:
         logger.info(
             f"HANDOVER_TOOL: Initiating transfer to agent: {agent_phone_number}")
 
-        # Try warm transfer first for better reliability with busy agents
-        # If that fails, fallback to blind transfer
+        # Use WARM transfer for better reliability with busy agents
+        # Warm transfer provides better error handling if agent can't answer
         transfer_result = await _acs_caller.transfer_call_to_participant(
             call_connection_id,
             agent_phone_number,
-            use_warm_transfer=True  # Start with warm transfer for better error handling
+            use_warm_transfer=True  # Use warm transfer like working version a2ec560
         )
 
         print(f"HANDOVER_TOOL: Transfer result: {transfer_result}")
@@ -244,19 +236,18 @@ async def _talk_to_human_tool(args: Dict[str, Any]) -> ToolResult:
 
         if transfer_result.get("success", False):
             # ═══════════════════════════════════════════════════════════════════════
-            # ENABLE SILENT OBSERVER MODE after successful transfer
+            # WARM TRANSFER COMPLETE - AI removed from call
             # ═══════════════════════════════════════════════════════════════════════
-            # When transfer succeeds, we activate AI silent observer mode.
-            # This means:
-            # - AI continues listening to the conversation
-            # - AI audio output is filtered (customer doesn't hear AI)
-            # - Conversation transcript is captured for context
-            # - AI can resume if human agent disconnects
+            # With warm transfer:
+            # - Call is transferred to human agent
+            # - System waits for agent to answer
+            # - Better error handling if agent can't answer
+            # - Original caller remains connected during transfer
             #
             # This provides:
-            # - Redundancy: If agent disconnects, AI takes over
-            # - Context preservation: AI understands what was discussed
-            # - Seamless experience: No awkward gaps in service
+            # - Better reliability: Can handle agent busy/unavailable scenarios
+            # - Error recovery: Transfer fails gracefully if issues occur
+            # - Original caller ID: Agent sees customer's number
             # ═══════════════════════════════════════════════════════════════════════
 
             # Mark this call as transferred to prevent duplicate transfers
@@ -270,17 +261,12 @@ async def _talk_to_human_tool(args: Dict[str, Any]) -> ToolResult:
                 logger.info(
                     f"HANDOVER_TOOL: Marked call {call_connection_id} as transferred")
 
-                # Enable silent observer mode - AI will monitor conversation but not speak
-                # This allows AI to build context and resume if human agent disconnects
+                # Note: Silent observer mode NOT enabled for blind transfer
+                # We are removed from the call after blind transfer completes
                 print(
-                    f"HANDOVER_TOOL: Enabling AI silent observer mode for call {call_connection_id}")
+                    f"HANDOVER_TOOL: Blind transfer complete - AI removed from call")
                 logger.info(
-                    f"HANDOVER_TOOL: Enabling AI silent observer mode for call {call_connection_id}")
-                rtmt.enable_silent_observer_mode()
-                print(
-                    f"HANDOVER_TOOL: Silent observer mode enabled - AI monitoring conversation")
-                logger.info(
-                    f"HANDOVER_TOOL: Silent observer mode enabled - AI monitoring conversation")
+                    f"HANDOVER_TOOL: Blind transfer complete - AI removed from call")
 
             success_result = {
                 "success": True,

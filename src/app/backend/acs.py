@@ -330,7 +330,17 @@ class AcsCaller:
         print(f"{'='*80}\n")
 
         try:
-            # Use the official transfer API with proper parameters
+            # Get the ACS source phone number from environment
+            acs_source_number = os.getenv("ACS_SOURCE_NUMBER")
+            if not acs_source_number:
+                raise ValueError(
+                    "ACS_SOURCE_NUMBER environment variable is required for PSTN transfers")
+
+            print(
+                f"ACS_TRANSFER: [DEBUG] Source Caller ID: {acs_source_number}")
+
+            # Use the official transfer API
+            # Note: sourceCallerId parameter removed - it appears to be automatically derived from the call connection
             transfer_result = await call_connection.transfer_call_to_participant(
                 target_participant=PhoneNumberIdentifier(formatted_number),
                 operation_context="human_handover_blind"

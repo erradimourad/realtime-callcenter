@@ -114,13 +114,39 @@
           </article>
         </div>
 
-        <!-- ================ RIGHT COLUMN (chat) ========= https://dev-ui-2q2jxbmtuxbjk.thankfuldune-d9d79672.swedencentral.azurecontainerapps.io/-->
+        <!-- ================ RIGHT COLUMN (chat) ========= -->
         <div class="chat-panel">
+          <!-- Header showing active conversation count -->
+          <div class="chat-header">
+            <h2>📞 Active Conversations</h2>
+            <div class="session-count">
+              <span id="sessionCount">0</span> session(s)
+            </div>
+          </div>
+          
+          <!-- Tabs for switching between multiple sessions -->
+          <div class="session-tabs" id="sessionTabs">
+            <!-- Session tabs will be dynamically created here by JavaScript -->
+          </div>
+          
+          <!-- Content area for conversation transcripts -->
+          <div class="session-content" id="sessionContent">
+            <!-- Default empty state shown when no conversations are active -->
+            <div class="empty-state">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              <p>No active conversations</p>
+              <small>Start a conversation from the left panel</small>
+            </div>
+            <!-- Session panels will be dynamically created here by JavaScript -->
+          </div>
         </div>
       </main>
     </div>
 
     <!-- ====================== SCRIPTS ================= -->
+    <!-- Main Application Script -->
     <script src="/static/app.js"></script>
     <script>
       /* ----- sidebar & voice selector ----- */

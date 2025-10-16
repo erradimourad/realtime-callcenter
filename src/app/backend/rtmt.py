@@ -2,12 +2,14 @@ import aiohttp
 import asyncio
 import json
 import logging
+import os
 from typing import Any, Optional
 from aiohttp import ClientWebSocketResponse, web
 from azure.identity import DefaultAzureCredential, AzureDeveloperCliCredential, get_bearer_token_provider
 from azure.core.credentials import AzureKeyCredential
 from backend.tools.tools import RTToolCall, Tool, ToolResultDirection
 from backend.helpers import transform_acs_to_openai_format, transform_openai_to_acs_format
+from backend.transcript_manager import TranscriptManager
 
 # Create logger for RTMT
 logger = logging.getLogger("rtmt")
@@ -36,6 +38,8 @@ class RTMiddleTier:
     acs_caller: Optional[Any] = None  # AcsCaller instance
     # Track current active call - use private variable with property for logging
     _current_call_connection_id: Optional[str] = None
+    # Phone number of current caller
+    _current_caller_number: Optional[str] = None
 
     @property
     def current_call_connection_id(self) -> Optional[str]:
@@ -59,6 +63,17 @@ class RTMiddleTier:
         print(f"{'='*80}\n")
         self._current_call_connection_id = value
 
+    @property
+    def current_caller_number(self) -> Optional[str]:
+        """Get the current caller's phone number."""
+        return self._current_caller_number
+
+    @current_caller_number.setter
+    def current_caller_number(self, value: Optional[str]):
+        """Set the current caller's phone number."""
+        print(f"RTMT_CALLER: Setting caller number: {value}")
+        self._current_caller_number = value
+
     max_tokens: Optional[int] = None
     disable_audio: Optional[bool] = None
 
@@ -67,8 +82,10 @@ class RTMiddleTier:
     # When True, AI can resume if human disconnects
     can_resume_conversation: bool = False
     human_agent_connected: bool = False  # Tracks if human agent is currently in call
-    # Store conversation for context when resuming
-    _conversation_transcript: list[dict] = []
+
+    # Transcript Manager - handles all transcript storage and broadcasting
+    transcript_manager: Optional[TranscriptManager] = None
+
     # Flag to trigger resumption in forward_messages loop
     _resumption_requested: bool = False
 
@@ -86,8 +103,15 @@ class RTMiddleTier:
             # Warm up during startup so we have a token cached when the first request arrives
             self._token_provider()
 
-        # Initialize conversation transcript storage
-        self._conversation_transcript = []
+        # Initialize Transcript Manager (can be disabled via environment variable)
+        enable_transcript = os.getenv(
+            "ENABLE_TRANSCRIPT", "true").lower() == "true"
+        self.transcript_manager = TranscriptManager(
+            max_entries=100,
+            enabled=enable_transcript
+        )
+        logger.info(
+            f"Transcript feature: {'enabled' if enable_transcript else 'disabled'}")
 
     # ------------------------------------------------------------------ #
     # Human Handover and AI Resumption Control
@@ -134,6 +158,27 @@ class RTMiddleTier:
 
         self._resumption_requested = True
         self.human_agent_connected = False
+
+    def register_ui_connection(self, ws: web.WebSocketResponse):
+        """
+        Register a web UI WebSocket connection for transcript broadcasting.
+        This allows phone call transcripts to be displayed on web pages.
+
+        Args:
+            ws: Web UI WebSocket connection
+        """
+        if self.transcript_manager:
+            self.transcript_manager.register_ui_connection(ws)
+
+    def unregister_ui_connection(self, ws: web.WebSocketResponse):
+        """
+        Unregister a web UI WebSocket connection when it closes.
+
+        Args:
+            ws: Web UI WebSocket connection
+        """
+        if self.transcript_manager:
+            self.transcript_manager.unregister_ui_connection(ws)
 
     async def resume_ai_conversation(self, server_ws: ClientWebSocketResponse):
         """
@@ -187,10 +232,12 @@ class RTMiddleTier:
             "type": "response.create"
         })
 
+        transcript_count = self.transcript_manager.get_transcript_count(
+        ) if self.transcript_manager else 0
         print(
-            f"RTMT: AI conversation resumed - transcript had {len(self._conversation_transcript)} entries")
+            f"RTMT: AI conversation resumed - transcript had {transcript_count} entries")
         logger.info(
-            f"RTMT: AI conversation resumed - transcript had {len(self._conversation_transcript)} entries")
+            f"RTMT: AI conversation resumed - transcript had {transcript_count} entries")
 
     def _get_transcript_summary(self, max_entries: int = 10) -> str:
         """
@@ -202,42 +249,158 @@ class RTMiddleTier:
         Returns:
             Formatted transcript string
         """
-        if not self._conversation_transcript:
-            return "No transcript available."
+        if not self.transcript_manager:
+            return "Transcript feature disabled."
 
-        # Get last N entries
-        recent_entries = self._conversation_transcript[-max_entries:]
+        return self.transcript_manager.get_recent_context(max_entries) or "No recent conversation."
 
-        # Format as readable transcript
-        lines = []
-        for entry in recent_entries:
-            role = entry.get("role", "unknown")
-            text = entry.get("text", "")
-            if text:
-                lines.append(f"{role.upper()}: {text}")
+    # ═══════════════════════════════════════════════════════════════════════
+    # HIGH-LEVEL TRANSCRIPT METHODS
+    # ═══════════════════════════════════════════════════════════════════════
+    # These methods provide a clean, semantic interface for transcript operations.
+    # They automatically include session_id and caller_number context.
+    # All operations are safe no-ops if transcript feature is disabled.
+    # ═══════════════════════════════════════════════════════════════════════
 
-        return "\n".join(lines) if lines else "No recent conversation."
-
-    def _add_to_transcript(self, role: str, text: str):
+    async def add_user_transcript(self, text: str, client_ws: Optional[web.WebSocketResponse] = None):
         """
-        Add an entry to the conversation transcript.
-        Maintains a rolling window of recent conversation.
+        Add customer/caller speech to transcript.
+
+        Use this for:
+        - Phone call customer speech (recognized from audio)
+        - Web chat user messages
 
         Args:
-            role: Speaker role (user, assistant, agent)
-            text: Conversation text
+            text: What the user/customer said
+            client_ws: WebSocket connection for web chat (None for phone calls)
         """
-        # Limit transcript size to prevent memory issues (keep last 100 entries)
-        max_transcript_entries = 100
+        if not self.transcript_manager:
+            return
 
-        if len(self._conversation_transcript) >= max_transcript_entries:
-            self._conversation_transcript = self._conversation_transcript[-max_transcript_entries+1:]
+        await self.transcript_manager.add_user_speech(
+            text=text,
+            session_id=self.current_call_connection_id,
+            client_ws=client_ws,
+            caller_number=self.current_caller_number
+        )
 
-        self._conversation_transcript.append({
-            "role": role,
-            "text": text,
-            "timestamp": asyncio.get_event_loop().time()
-        })
+    async def add_ai_transcript(self, text: str, client_ws: Optional[web.WebSocketResponse] = None):
+        """
+        Add AI assistant speech to transcript.
+
+        Use this for:
+        - AI responses during conversation
+        - AI responses before handover
+        - AI responses after agent disconnects (AI resumption)
+
+        Args:
+            text: What the AI assistant said
+            client_ws: WebSocket connection for web chat (None for phone calls)
+        """
+        if not self.transcript_manager:
+            return
+
+        await self.transcript_manager.add_ai_speech(
+            text=text,
+            session_id=self.current_call_connection_id,
+            client_ws=client_ws,
+            caller_number=self.current_caller_number
+        )
+
+    async def add_agent_transcript(self, text: str, client_ws: Optional[web.WebSocketResponse] = None):
+        """
+        Add human agent speech to transcript.
+
+        Use this for:
+        - Capturing human agent speech during handover
+        - Silent observer mode transcript capture
+        - Agent responses in escalated calls
+
+        Args:
+            text: What the human agent said
+            client_ws: WebSocket connection (usually None for phone)
+        """
+        if not self.transcript_manager:
+            return
+
+        await self.transcript_manager.add_agent_speech(
+            text=text,
+            session_id=self.current_call_connection_id,
+            client_ws=client_ws,
+            caller_number=self.current_caller_number
+        )
+
+    async def add_system_transcript(self, text: str, client_ws: Optional[web.WebSocketResponse] = None):
+        """
+        Add system notification to transcript.
+
+        Use this for:
+        - Call transfer notifications
+        - Connection status updates
+        - Error messages
+        - Agent handover notifications
+
+        Args:
+            text: System message text
+            client_ws: WebSocket connection for web chat (None for phone calls)
+        """
+        if not self.transcript_manager:
+            return
+
+        await self.transcript_manager.add_system_message(
+            text=text,
+            session_id=self.current_call_connection_id,
+            client_ws=client_ws,
+            caller_number=self.current_caller_number
+        )
+
+    async def _add_to_transcript(self, role: str, text: str, client_ws: Optional[web.WebSocketResponse] = None):
+        """
+        Add an entry to the conversation transcript and broadcast to connected clients.
+
+        DEPRECATED: Use semantic methods instead:
+        - add_user_transcript() for customer/caller speech
+        - add_ai_transcript() for AI assistant speech
+        - add_agent_transcript() for human agent speech
+        - add_system_transcript() for system messages
+
+        Kept for backward compatibility during refactoring.
+
+        Args:
+            role: Speaker role (user, assistant, agent, system)
+            text: Conversation text
+            client_ws: Optional WebSocket connection to send transcript update to client
+        """
+        if not self.transcript_manager:
+            return
+
+        session_id = self.current_call_connection_id if self.current_call_connection_id else None
+        caller_number = self.current_caller_number if self.current_caller_number else None
+        await self.transcript_manager.add_entry(role, text, session_id, client_ws, caller_number)
+
+    async def _send_transcript_to_client(self, client_ws: Optional[web.WebSocketResponse], role: str, text: str, is_typing: bool = False):
+        """
+        Send transcript update to connected client(s) via WebSocket.
+        NON-BLOCKING: This is called via asyncio.create_task to prevent blocking audio.
+
+        Deprecated: This method now delegates to TranscriptManager.
+        Kept for backward compatibility.
+
+        Args:
+            client_ws: WebSocket connection (web UI or ACS audio, can be None for phone calls)
+            role: Speaker role (user, assistant, agent, system)
+            text: Message text
+            is_typing: True if this is a typing indicator, False for complete message
+        """
+        if not self.transcript_manager:
+            return
+
+        session_id = self.current_call_connection_id if self.current_call_connection_id else None
+
+        if is_typing:
+            await self.transcript_manager.send_typing_indicator(role, text, session_id, client_ws)
+        else:
+            await self.transcript_manager.add_entry(role, text, session_id, client_ws)
 
     async def _process_message_to_client(self, message: Any, client_ws: web.WebSocketResponse, server_ws: ClientWebSocketResponse, is_acs_audio_stream: bool):
         """
@@ -263,6 +426,43 @@ class RTMiddleTier:
 
         if message is not None:
             # ═══════════════════════════════════════════════════════════════
+            # TRANSCRIPT CAPTURE: Capture transcripts FIRST (before any filtering)
+            # ═══════════════════════════════════════════════════════════════
+
+            # Capture USER audio transcript (when Whisper completes transcription)
+            if message["type"] == "conversation.item.input_audio_transcription.completed":
+                transcript = message.get("transcript", "")
+                print(
+                    f"🎯 TRANSCRIPT_DEBUG: conversation.item.input_audio_transcription.completed received, transcript length: {len(transcript) if transcript else 0}")
+                logger.info(
+                    f"🎯 TRANSCRIPT_DEBUG: User audio transcription completed - transcript: {transcript[:50] if transcript else 'EMPTY'}...")
+                if transcript:
+                    print(
+                        f"🎯 TRANSCRIPT_DEBUG: Adding user transcript via add_user_transcript()")
+                    # Use semantic method for customer speech
+                    await self.add_user_transcript(transcript, None)
+                else:
+                    print(
+                        f"🎯 TRANSCRIPT_DEBUG: No transcript in input_audio_transcription.completed message!")
+
+            # Capture ASSISTANT audio transcript responses (when using audio mode)
+            # This happens BEFORE silent observer filtering so transcripts are always captured
+            elif message["type"] == "response.audio_transcript.done":
+                transcript = message.get("transcript", "")
+                print(
+                    f"🎯 TRANSCRIPT_DEBUG: response.audio_transcript.done received, transcript length: {len(transcript) if transcript else 0}")
+                logger.info(
+                    f"🎯 TRANSCRIPT_DEBUG: response.audio_transcript.done - transcript: {transcript[:50] if transcript else 'EMPTY'}...")
+                if transcript:
+                    print(
+                        f"🎯 TRANSCRIPT_DEBUG: Adding AI transcript via add_ai_transcript()")
+                    # Use semantic method for AI speech
+                    await self.add_ai_transcript(transcript, None)
+                else:
+                    print(
+                        f"🎯 TRANSCRIPT_DEBUG: No transcript in response.audio_transcript.done message!")
+
+            # ═══════════════════════════════════════════════════════════════
             # SILENT OBSERVER MODE: Filter AI audio output but capture transcript
             # ═══════════════════════════════════════════════════════════════
             # When AI is in silent observer mode (during human agent conversation):
@@ -287,28 +487,66 @@ class RTMiddleTier:
                     f"RTMT: Silent observer mode - filtering {message['type']} message")
                 message = None
 
-            # Capture complete AI transcripts for resumption context
+            # Capture complete AI transcripts for resumption context and broadcast to client
             elif message["type"] == "response.audio_transcript.done":
                 transcript_text = message.get("transcript", "")
                 if transcript_text:
-                    self._add_to_transcript("assistant", transcript_text)
+                    # Use semantic method for AI speech (web chat context)
+                    await self.add_ai_transcript(transcript_text, client_ws)
 
                 # If in silent observer mode, also drop the done event
                 if self.is_silent_observer:
                     message = None
 
-            # Capture user input transcripts
+            # Capture assistant text responses (from response.text.done)
+            elif message["type"] == "response.text.done":
+                text = message.get("text", "")
+                print(
+                    f"🎯 TRANSCRIPT_DEBUG: response.text.done received, text length: {len(text) if text else 0}")
+                logger.info(
+                    f"🎯 TRANSCRIPT_DEBUG: response.text.done - text: {text[:50] if text else 'EMPTY'}...")
+                if text:
+                    print(
+                        f"🎯 TRANSCRIPT_DEBUG: Adding AI transcript via add_ai_transcript()")
+                    # Use semantic method for AI speech
+                    await self.add_ai_transcript(text, None)
+                else:
+                    print(f"🎯 TRANSCRIPT_DEBUG: No text in response.text.done message!")
+
+            # Capture user input transcripts and broadcast to client
             elif message["type"] == "conversation.item.created":
+                print(f"🎯 TRANSCRIPT_DEBUG: conversation.item.created received")
                 if "item" in message:
                     item = message["item"]
+                    print(
+                        f"🎯 TRANSCRIPT_DEBUG: item type={item.get('type')}, role={item.get('role')}")
                     # Capture user speech transcript
                     if item.get("type") == "message" and item.get("role") == "user":
                         content = item.get("content", [])
+                        print(
+                            f"🎯 TRANSCRIPT_DEBUG: User message content items: {len(content)}")
                         for content_item in content:
+                            content_type = content_item.get("type")
+                            print(
+                                f"🎯 TRANSCRIPT_DEBUG: Content type: {content_type}")
+                            # Handle both text and input_audio types (input_audio has transcript field)
                             if content_item.get("type") == "input_text" or content_item.get("type") == "text":
                                 text = content_item.get("text", "")
                                 if text:
-                                    self._add_to_transcript("user", text)
+                                    print(
+                                        f"🎯 TRANSCRIPT_DEBUG: Adding user text via add_user_transcript(): {text[:30]}")
+                                    # Use semantic method for user text
+                                    await self.add_user_transcript(text, None)
+                            elif content_item.get("type") == "input_audio":
+                                # With input_audio_transcription enabled, this contains the transcript
+                                transcript = content_item.get("transcript", "")
+                                print(
+                                    f"🎯 TRANSCRIPT_DEBUG: input_audio transcript: '{transcript[:50] if transcript else 'EMPTY'}'")
+                                if transcript:
+                                    print(
+                                        f"🎯 TRANSCRIPT_DEBUG: Adding user audio transcript via add_user_transcript()")
+                                    # Use semantic method for user audio
+                                    await self.add_user_transcript(transcript, None)
 
             match message["type"] if message else None:
                 case "session.created":
@@ -478,6 +716,12 @@ class RTMiddleTier:
                         session["max_response_output_tokens"] = self.max_tokens
                     if self.disable_audio is not None:
                         session["disable_audio"] = self.disable_audio
+
+                    # Enable input audio transcription for real-time transcript display
+                    session["input_audio_transcription"] = {
+                        "model": "whisper-1"
+                    }
+
                     session["tool_choice"] = "auto" if len(
                         self.tools) > 0 else "none"
                     session["tools"] = [

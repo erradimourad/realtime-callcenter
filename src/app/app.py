@@ -5,6 +5,7 @@ import inspect        # NEW
 from pathlib import Path
 from typing import Optional
 
+import aiohttp
 from aiohttp import web
 from azure.core.credentials import AzureKeyCredential
 from azure.search.documents.aio import SearchClient
@@ -437,12 +438,85 @@ Always cite your sources when using information from the knowledge base to ensur
 
         return web.Response(text="Created outbound call")
 
-    # ----------  WEBSOCKET (UI)  -------------------------------------
-    async def websocket_handler(request):
+    # ----------  WEBSOCKET (Monitor) - Phone Call Transcripts Only  --
+    async def monitor_websocket_handler(request):
+        """
+        Handle WebSocket connection for monitoring phone call transcripts only.
+        This endpoint ONLY receives transcript broadcasts, doesn't communicate with OpenAI.
+        """
+        print(f"📡 Monitor WebSocket connection attempt from {request.remote}")
+        logger.info(
+            f"Monitor WebSocket connection attempt from {request.remote}")
+
         ws = web.WebSocketResponse()
         await ws.prepare(request)
-        rtmt.system_message = inbound_prompt
-        await rtmt.forward_messages(ws, False)
+
+        print(f"✅ Monitor WebSocket prepared and ready")
+
+        # Register this connection for transcript broadcasting
+        rtmt.register_ui_connection(ws)
+        active_count = rtmt.transcript_manager.get_active_connection_count(
+        ) if rtmt.transcript_manager else 0
+        print(
+            f"📝 Monitor connection registered - total active: {active_count}")
+        logger.info("Monitor connection registered for transcript broadcasting")
+
+        try:
+            # Keep connection alive and listen for close
+            async for msg in ws:
+                if msg.type == aiohttp.WSMsgType.CLOSE:
+                    break
+                # Ignore any messages from client - this is monitor only
+        except Exception as e:
+            logger.error(f"Monitor WebSocket error: {e}")
+        finally:
+            # Unregister when connection closes
+            rtmt.unregister_ui_connection(ws)
+            active_count = rtmt.transcript_manager.get_active_connection_count(
+            ) if rtmt.transcript_manager else 0
+            print(
+                f"❌ Monitor connection unregistered - total active: {active_count}")
+            logger.info(
+                "Monitor connection unregistered from transcript broadcasting")
+
+        return ws
+
+    # ----------  WEBSOCKET (UI)  -------------------------------------
+    async def websocket_handler(request):
+        """
+        Handle WebSocket connection from web UI clients.
+        Registers connection for transcript broadcasting and forwards messages to OpenAI.
+        """
+        print(f"🌐 WebSocket connection attempt from {request.remote}")
+        logger.info(f"WebSocket connection attempt from {request.remote}")
+
+        ws = web.WebSocketResponse()
+        await ws.prepare(request)
+
+        print(f"✅ WebSocket prepared and ready")
+
+        # Register this UI connection for transcript broadcasting
+        # This allows phone call transcripts to be displayed on this web page
+        rtmt.register_ui_connection(ws)
+        active_count = rtmt.transcript_manager.get_active_connection_count(
+        ) if rtmt.transcript_manager else 0
+        print(
+            f"📝 UI connection registered - total active: {active_count}")
+        logger.info("Web UI connection registered for transcript broadcasting")
+
+        try:
+            rtmt.system_message = inbound_prompt
+            await rtmt.forward_messages(ws, False)
+        finally:
+            # Unregister when connection closes
+            rtmt.unregister_ui_connection(ws)
+            active_count = rtmt.transcript_manager.get_active_connection_count(
+            ) if rtmt.transcript_manager else 0
+            print(
+                f"❌ UI connection unregistered - total active: {active_count}")
+            logger.info(
+                "Web UI connection unregistered from transcript broadcasting")
+
         return ws
 
     # ----------  WEBSOCKET (ACS audio)  ------------------------------
@@ -487,6 +561,9 @@ Always cite your sources when using information from the knowledge base to ensur
                     caller_id = f"+974{digits}"
                     print(f"CALL_TRACKING: Caller ID: {caller_id}")
                     logger.info(f"CALL_TRACKING: Caller ID: {caller_id}")
+
+                    # Store caller number for transcript display
+                    rtmt.current_caller_number = caller_id
 
                     rtmt.system_message = PROFILES.get(
                         caller_id, "") + "\n" + inbound_prompt
@@ -584,8 +661,32 @@ Always cite your sources when using information from the knowledge base to ensur
                     # Clear the current call connection ID if this was the active call
                     if rtmt.current_call_connection_id == call_id:
                         rtmt.current_call_connection_id = None
-                        print(f"CALL_TRACKING: Cleared current call ID")
-                        logger.info(f"CALL_TRACKING: Cleared current call ID")
+                        rtmt.current_caller_number = None  # Clear caller number
+
+                        # Clear transfer tracking for this call
+                        if hasattr(rtmt, '_transferred_calls') and call_id in rtmt._transferred_calls:
+                            rtmt._transferred_calls.discard(call_id)
+                            print(
+                                f"CALL_TRACKING: Cleared transfer tracking for call {call_id}")
+                            logger.info(
+                                f"CALL_TRACKING: Cleared transfer tracking for call {call_id}")
+
+                        # CRITICAL: Reset silent observer flags when call disconnects
+                        # Without this, the next call will inherit the previous call's state
+                        # and the AI will be muted from the start!
+                        if rtmt.is_silent_observer:
+                            print(
+                                f"CALL_TRACKING: Resetting silent observer mode flags from call disconnect")
+                            logger.info(
+                                f"CALL_TRACKING: Resetting silent observer mode flags from call disconnect")
+                            rtmt.is_silent_observer = False
+                            rtmt.human_agent_connected = False
+                            rtmt.can_resume_conversation = False
+
+                        print(
+                            f"CALL_TRACKING: Cleared current call ID and reset state")
+                        logger.info(
+                            f"CALL_TRACKING: Cleared current call ID and reset state")
                     else:
                         print(
                             f"CALL_TRACKING: Not clearing call ID - disconnected call {call_id} does not match current {rtmt.current_call_connection_id}")
@@ -610,89 +711,59 @@ Always cite your sources when using information from the knowledge base to ensur
                     logger.info(
                         f"CALL_TRACKING: Transfer successful - call may be handed off")
 
-                elif ce.type == "Microsoft.Communication.ParticipantsUpdated":
-                    # ═══════════════════════════════════════════════════════════════════════
-                    # AI RESUMPTION: Detect when human agent disconnects
-                    # ═══════════════════════════════════════════════════════════════════════
-                    # This event is triggered when participants join or leave the call.
-                    # We use it to detect when human agent disconnects so AI can resume.
-                    #
-                    # Flow:
-                    # 1. Customer requests human agent → AI enables silent observer mode
-                    # 2. Human agent joins and assists customer
-                    # 3. Human agent hangs up → ParticipantsUpdated event fired
-                    # 4. We detect agent is no longer in participants list
-                    # 5. AI resumption is triggered with conversation context
-                    #
-                    # This provides seamless customer experience - if agent disconnects,
-                    # AI automatically resumes with full context of human conversation.
-                    # ═══════════════════════════════════════════════════════════════════════
+                # COMMENTED OUT: This ParticipantsUpdated handler was NOT in working version a2ec560
+                # It may be interfering with call transfers by trying to resume AI when participants change
+                # elif ce.type == "Microsoft.Communication.ParticipantsUpdated":
+                #     # This event is triggered when participants join or leave the call.
+                #     call_id = ce.data.get("callConnectionId", "unknown")
+                #     participants = ce.data.get("participants", [])
+                #     print(f"CALL_TRACKING: ParticipantsUpdated - call ID: {call_id}, participant count: {len(participants)}")
+                #     # ... rest of handler commented out for now ...
 
+                # ═══════════════════════════════════════════════════════════════════════
+                # HUMAN AGENT TRANSCRIPT CAPTURE
+                # ═══════════════════════════════════════════════════════════════════════
+                # Capture human agent speech during silent observer mode for live transcript UI.
+                #
+                # When AI is in silent observer mode (human agent is handling the call):
+                # 1. We receive speech recognition events from ACS
+                # 2. We identify if the speaker is the agent (vs customer)
+                # 3. We send agent transcript to connected web clients in real-time
+                # 4. Transcript is stored and displayed in the live UI
+                #
+                # NOTE: This requires enabling Continuous Speech Recognition in ACS
+                # when setting up the call. See backend/acs.py for configuration.
+                # ═══════════════════════════════════════════════════════════════════════
+                elif ce.type == "Microsoft.Communication.RecognizeCompleted":
+                    # Speech recognition completed - contains transcribed text
                     call_id = ce.data.get("callConnectionId", "unknown")
-                    participants = ce.data.get("participants", [])
+                    recognized_text = ce.data.get("recognizedText", "")
 
-                    print(
-                        f"CALL_TRACKING: ParticipantsUpdated - call ID: {call_id}, participant count: {len(participants)}")
-                    logger.info(
-                        f"CALL_TRACKING: ParticipantsUpdated - call ID: {call_id}, participant count: {len(participants)}")
-
-                    # Check if we're in silent observer mode (AI monitoring human-customer conversation)
-                    if rtmt.is_silent_observer and rtmt.human_agent_connected:
+                    # Only process if in silent observer mode (human agent active)
+                    if rtmt.is_silent_observer and rtmt.human_agent_connected and recognized_text:
                         print(
-                            f"CALL_TRACKING: In silent observer mode - checking for agent disconnect")
+                            f"AGENT_SPEECH: Captured agent text: {recognized_text[:100]}...")
                         logger.info(
-                            f"CALL_TRACKING: In silent observer mode - checking for agent disconnect")
+                            f"AGENT_SPEECH: Captured agent speech - length: {len(recognized_text)}")
 
-                        # Get agent phone number from environment
-                        agent_phone_number = os.getenv(
-                            "AGENT_PHONE_NUMBER", "+97450579433")
+                        # Add to transcript using semantic method for agent speech
+                        # This automatically broadcasts to all connected UI clients
+                        await rtmt.add_agent_transcript(recognized_text, None)
 
-                        # Check if agent is still in the call
-                        agent_still_connected = False
-                        for participant in participants:
-                            # Check participant identifier
-                            identifier = participant.get("identifier", {})
-                            phone_number = identifier.get(
-                                "phoneNumber", {}).get("value", "")
-
-                            # Normalize phone numbers for comparison (remove +, spaces, etc.)
-                            normalized_participant = phone_number.replace(
-                                "+", "").replace(" ", "").replace("-", "")
-                            normalized_agent = agent_phone_number.replace(
-                                "+", "").replace(" ", "").replace("-", "")
-
-                            if normalized_participant == normalized_agent:
-                                agent_still_connected = True
-                                print(
-                                    f"CALL_TRACKING: Agent {agent_phone_number} still in call")
-                                logger.info(
-                                    f"CALL_TRACKING: Agent {agent_phone_number} still in call")
-                                break
-
-                        # If agent disconnected, resume AI conversation
-                        if not agent_still_connected:
-                            print(
-                                f"CALL_TRACKING: Agent {agent_phone_number} has disconnected - resuming AI conversation")
-                            logger.info(
-                                f"CALL_TRACKING: Agent {agent_phone_number} has disconnected - resuming AI conversation")
-
-                            # Request AI resumption - this will be handled in the WebSocket message loop
-                            rtmt.request_ai_resumption()
-
-                            print(
-                                f"CALL_TRACKING: AI resumption requested successfully")
-                            logger.info(
-                                f"CALL_TRACKING: AI resumption requested successfully")
-                        else:
-                            print(
-                                f"CALL_TRACKING: Agent still connected - remaining in silent observer mode")
-                            logger.info(
-                                f"CALL_TRACKING: Agent still connected - remaining in silent observer mode")
-                    else:
                         print(
-                            f"CALL_TRACKING: Not in silent observer mode - ignoring ParticipantsUpdated")
-                        logger.debug(
-                            f"CALL_TRACKING: Not in silent observer mode - ignoring ParticipantsUpdated")
+                            f"AGENT_SPEECH: Agent transcript stored and broadcast to UI clients")
+                        logger.info(
+                            f"AGENT_SPEECH: Agent transcript stored for call {call_id}")
+
+                elif ce.type == "Microsoft.Communication.RecognizeFailed":
+                    # Speech recognition failed - log for debugging
+                    call_id = ce.data.get("callConnectionId", "unknown")
+                    error_info = ce.data.get("resultInformation", {})
+                    print(
+                        f"AGENT_SPEECH: Recognition failed for call {call_id}: {error_info}")
+                    logger.warning(
+                        f"AGENT_SPEECH: Speech recognition failed - {error_info}")
+
             return web.Response(status=200)
         except Exception as exc:
             logger.error(f"call_event_handler: {exc}")
@@ -706,6 +777,7 @@ Always cite your sources when using information from the knowledge base to ensur
     app.router.add_static(
         "/static/", path=str(BASE_DIR / "static"), name="static")
     app.router.add_post("/call", call)
+    app.router.add_get("/ws/monitor", monitor_websocket_handler)
     app.router.add_get("/realtime", websocket_handler)
     app.router.add_get("/realtime-acs", websocket_handler_acs)
     app.router.add_post("/acs/incoming-call", incoming_call_handler)
