@@ -3,10 +3,10 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE 1
 ENV PYTHONUNBUFFERED 1
 
-# Force rebuild timestamp - WebSocket Fix + Caller Number Feature
+# Force rebuild timestamp - Code Refactoring: Moved logic to helpers.py, acs.py, rtmt.py
 ENV PYTHONUNBUFFERED 1
 
-ARG BUILD_TIMESTAMP="Build: 2025-10-16 00:30:00 (Refactored transcript code: added semantic methods in TranscriptManager, cleaner interfaces in RTMiddleTier)"
+ARG BUILD_TIMESTAMP="Build: 2025-10-18 00:00:00 (Major refactoring: moved configuration to helpers.py, event processing to acs.py/rtmt.py, cleaner separation of concerns)"
 
 
 RUN apt-get update && apt-get install -y \

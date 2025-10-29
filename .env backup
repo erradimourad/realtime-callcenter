@@ -1,0 +1,50 @@
+AZURE_ENV_NAME="vodafone-sdbx-001"
+AZURE_LOCATION="swedencentral"
+AZURE_RESOURCE_GROUP="rg-vodafone-sdbx-001"
+AZURE_SUBSCRIPTION_ID="fa8d09bf-b9b7-469d-ab8c-c3a39266139b"
+AZURE_TENANT_ID="be5a65e1-a2ce-45e6-b5b7-31ba7a4e134f"
+
+# Azure Communication Services Configuration
+ACS_CALLBACK_PATH="https://callcenterapp.redstone-dbf366b0.swedencentral.azurecontainerapps.io/acs/call-events"
+ACS_CONNECTION_STRING="endpoint=https://acs-wgjfgaa3gl3d6.europe.communication.azure.com/;accesskey=Ew4VwNURdd3eWhJ1pTVnYie0BbC9HNCqG2mpscIiHqopZjxdQVaBJQQJ99BJACULyCpyZDGdAAAAAZCS4b5i"
+ACS_ENDPOINT="https://acs-wgjfgaa3gl3d6.europe.communication.azure.com"
+ACS_SERVICE_NAME="acs-wgjfgaa3gl3d6"
+ACS_SOURCE_NUMBER="+18166294077"
+AZURE_COMMUNICATION_SERVICES_PHONE_NUMBER="+18166294077"
+
+# Application Insights Configuration
+APPLICATIONINSIGHTS_CONNECTION_STRING="InstrumentationKey=d3686d60-fd2c-4658-b6cf-a75ab98248ac;IngestionEndpoint=https://swedencentral-0.in.applicationinsights.azure.com/;LiveEndpoint=https://swedencentral.livediagnostics.monitor.azure.com/;ApplicationId=c13de9d3-920a-41d6-b15a-b8722dac23c7"
+APPLICATIONINSIGHTS_NAME="appi-wgjfgaa3gl3d6"
+
+# Azure AI Search Configuration
+AZURE_AI_SERVICE_LOCATION="swedencentral"
+AZURE_SEARCH_CONTENT_FIELD="chunk"
+AZURE_SEARCH_EMBEDDING_FIELD="text_vector"
+AZURE_SEARCH_ENDPOINT="https://srch-wgjfgaa3gl3d6.search.windows.net"
+AZURE_SEARCH_IDENTIFIER_FIELD="chunk_id"
+AZURE_SEARCH_INDEX="voicerag-intvect"
+AZURE_SEARCH_SEMANTIC_CONFIGURATION="default"
+AZURE_SEARCH_TITLE_FIELD="title"
+AZURE_SEARCH_USE_VECTOR_QUERY="true"
+
+
+
+# Azure OpenAI Configuration
+OPENAI_API_TYPE="azure"
+AZURE_OPENAI_ENDPOINT="https://cog-wgjfgaa3gl3d6.openai.azure.com/"
+AZURE_OPENAI_API_KEY="80009cee2e894a639abce7634558cc95"
+AZURE_OPENAI_COMPLETION_DEPLOYMENT_NAME="gpt-4o-realtime-preview"
+AZURE_OPENAI_COMPLETION_MODEL="gpt-4o-realtime-preview"
+AZURE_OPENAI_EMBEDDING_DEPLOYMENT="text-embedding-3-large"
+AZURE_OPENAI_EMBEDDING_MODEL="text-embedding-3-large"
+AZURE_OPENAI_VERSION="2024-10-01-preview"
+
+# Azure Storage Configuration
+AZURE_STORAGE_ACCOUNT="stwgjfgaa3gl3d6"
+AZURE_STORAGE_CONTAINER="content"
+AZURE_STORAGE_ENDPOINT="https://stwgjfgaa3gl3d6.blob.core.windows.net/"
+
+
+PRINCIPAL_ID="2df0ef74-cff9-4ee5-b1e9-f0e47589bd52"
+SUPPORT_DEFAULT_PHONE_NUMBER="+97450579433"
+CONTAINER_APP_NAME=callcenter-app

@@ -1,0 +1,63 @@
+# Auto-generated from Terraform outputs
+# Generated: 2025-10-15 15:06:48
+# Do not edit manually - run terraform/export-config.ps1 to regenerate
+
+AZURE_OPENAI_COMPLETION_DEPLOYMENT_NAME="gpt-4o-realtime-preview"
+CONTAINER_APP_URL="https://ca-egf5hexqhuzr5.kindrock-441e5d63.switzerlandnorth.azurecontainerapps.io"
+AZURE_STORAGE_ENDPOINT="https://stegf5hexqhuzr5.blob.core.windows.net/"
+AZURE_STORAGE_CONTAINER="content"
+COSMOS_DB_CONTAINER_NAME="sessions"
+AZURE_CLIENT_ID="ffec6da3-f8ae-4412-a852-2813f5ad3e1f"
+AZURE_STORAGE_ACCOUNT="stegf5hexqhuzr5"
+AZURE_SEARCH_INDEX="voicerag-intvect"
+AZURE_OPENAI_EMBEDDING_MODEL="text-embedding-3-large"
+AZURE_SEARCH_TITLE_FIELD="title"
+AZURE_SEARCH_EMBEDDING_FIELD="text_vector"
+AZURE_SEARCH_IDENTIFIER_FIELD="chunk_id"
+AZURE_SEARCH_USE_VECTOR_QUERY="True"
+COSMOS_DB_PRIMARY_KEY="olygAJk3kIPzyR6qxfGY0Wqjtuw8rSHz72YjikdjlKY81EyVBHQzCwCIxggFQkUqZUGT6W56CNoqACDbkxvq7w=="
+CONTAINER_APP_NAME="ca-egf5hexqhuzr5"
+APPLICATIONINSIGHTS_CONNECTION_STRING="InstrumentationKey=763b668f-0211-47b5-9a4d-53adf86f2bf5;IngestionEndpoint=https://switzerlandnorth-0.in.applicationinsights.azure.com/;LiveEndpoint=https://switzerlandnorth.livediagnostics.monitor.azure.com/;ApplicationId=e31aa945-b545-460a-82ff-7f4100f6f24b"
+PRINCIPAL_ID="2df0ef74-cff9-4ee5-b1e9-f0e47589bd52"
+CONTAINER_APP_FQDN="ca-egf5hexqhuzr5.kindrock-441e5d63.switzerlandnorth.azurecontainerapps.io"
+AZURE_OPENAI_EMBEDDING_DEPLOYMENT="text-embedding-3-large"
+COSMOS_DB_ENDPOINT="https://cosmos-egf5hexqhuzr5.documents.azure.com:443/"
+AZURE_STORAGE_CONNECTION_STRING="DefaultEndpointsProtocol=https;AccountName=stegf5hexqhuzr5;AccountKey=pCoBr/isYDxEm0aEqFz79OGGCpbRoxzHL2fze8pT1WK7+GO1ply1HxwQwxgfO86k+VsaPuGIKWA8+AStAN4ZMw==;EndpointSuffix=core.windows.net"
+OPENAI_API_TYPE="azure"
+ACS_ENDPOINT="https://acs-egf5hexqhuzr5.communication.azure.com"
+APPLICATIONINSIGHTS_NAME="appi-egf5hexqhuzr5"
+ACS_SERVICE_NAME="acs-egf5hexqhuzr5"
+AZURE_OPENAI_VERSION="2024-10-01-preview"
+AZURE_CONTAINER_REGISTRY_ENDPOINT="cregf5hexqhuzr5.azurecr.io"
+AZURE_CONTAINER_ENVIRONMENT_NAME="cae-egf5hexqhuzr5"
+ACS_CONNECTION_STRING="endpoint=https://acs-egf5hexqhuzr5.unitedstates.communication.azure.com/;accesskey=ERMet8bercAv1kGJCaQgLRB4GJQ6nWE4X9YjrPblG8lw0Qm6xwIbJQQJ99BJACULyCpyZDGdAAAAAZCSTLNk"
+AZURE_OPENAI_COMPLETION_MODEL="gpt-4o-realtime-preview"
+AZURE_SEARCH_ENDPOINT="https://srch-egf5hexqhuzr5.search.windows.net"
+AZURE_SEARCH_SEMANTIC_CONFIGURATION="default"
+AZURE_OPENAI_ENDPOINT="https://oai-egf5hexqhuzr5.openai.azure.com/"
+USE_AZURE_SEARCH="true"
+AZURE_RESOURCE_GROUP="rg-vodafone-sdbx-tf02"
+AZURE_CONTAINER_REGISTRY_NAME="cregf5hexqhuzr5"
+AZURE_AI_SERVICE_LOCATION="eastus2"
+AZURE_OPENAI_API_KEY="df7b6408731d4ee0b953d1d0e72f4ccc"
+AZURE_WORKLOAD_PROFILE_NAME="Dedicated"
+AZURE_TENANT_ID="be5a65e1-a2ce-45e6-b5b7-31ba7a4e134f"
+COSMOS_DB_DATABASE_NAME="callcenter"
+AZURE_LOCATION="westeurope"
+COSMOS_DB_ACCOUNT_NAME="cosmos-egf5hexqhuzr5"
+AZURE_SUBSCRIPTION_ID="fa8d09bf-b9b7-469d-ab8c-c3a39266139b"
+AZURE_SEARCH_CONTENT_FIELD="chunk"
+
+# Application Settings (configure as needed)
+BRAND=vodafone
+IS_INBOUND=true
+VOICE_CHOICE=alloy
+USE_AZURE_SEARCH=false
+
+# Agent Phone Number (set this to your agent's phone number for human handover)
+AGENT_PHONE_NUMBER="+97450579433"
+ACS_SOURCE_NUMBER="+16573414004"
+# ACS Callback and Media Streaming paths (set these based on your deployment)
+ACS_CALLBACK_PATH="https://ca-egf5hexqhuzr5.kindrock-441e5d63.switzerlandnorth.azurecontainerapps.io/acs/call-events"
+
+ACS_MEDIA_STREAMING_WEBSOCKET_PATH="wss://ca-egf5hexqhuzr5.kindrock-441e5d63.switzerlandnorth.azurecontainerapps.io/realtime-acs"

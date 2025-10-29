@@ -1,0 +1,272 @@
+<mxfile host="65bd71144e">
+    <diagram name="Azure Services Architecture" id="azure-arch">
+        <mxGraphModel dx="1536" dy="901" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" value="Azure Real-Time Call Center - Architecture" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=24;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="400" y="20" width="800" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="azure-cloud" value="Microsoft Azure" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E8F5FD;strokeColor=#0078D4;fontSize=18;fontStyle=1;startSize=40;strokeWidth=3;" parent="1" vertex="1">
+                    <mxGeometry x="80" y="100" width="1440" height="840" as="geometry"/>
+                </mxCell>
+                <mxCell id="pstn-caller" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Person.svg;" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="60" y="80" width="60" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="pstn-label" value="PSTN Callers" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="40" y="145" width="100" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="acs-service" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Azure_Communication_Services.svg;" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="260" y="70" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="acs-label" value="Azure Communication&#xa;Services" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontStyle=1" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="230" y="155" width="140" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="eventgrid-service" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Event_Grid_Topics.svg;" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="460" y="80" width="70" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="eventgrid-label" value="Event Grid" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontStyle=1" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="445" y="155" width="100" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="container-app" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Container_Apps.svg;" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="680" y="70" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="container-label" value="Container App" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontStyle=1" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="660" y="155" width="120" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="openai-service" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Azure_OpenAI.svg;" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="260" y="340" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="openai-label" value="Azure OpenAI&#xa;(GPT-4o Realtime)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontStyle=1" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="230" y="425" width="140" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="search-service" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Azure_Cognitive_Search.svg;" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="480" y="340" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="search-label" value="Azure AI Search" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontStyle=1" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="460" y="425" width="120" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="cosmos-service" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Azure_Cosmos_DB.svg;" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="900" y="340" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="cosmos-label" value="Cosmos DB" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontStyle=1" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="880" y="425" width="120" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="storage-service" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Storage_Accounts.svg;" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="1100" y="340" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="storage-label" value="Storage Account" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontStyle=1" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="1080" y="425" width="120" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="appinsights-service" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Application_Insights.svg;" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="260" y="600" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="appinsights-label" value="Application Insights" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontStyle=1" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="230" y="685" width="140" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="loganalytics-service" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Log_Analytics_Workspaces.svg;" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="480" y="600" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="loganalytics-label" value="Log Analytics" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontStyle=1" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="460" y="685" width="120" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="identity-service" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Managed_Identities.svg;" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="900" y="600" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="identity-label" value="Managed Identity" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontStyle=1" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="880" y="685" width="120" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="acr-service" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Container_Registries.svg;" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="1100" y="70" width="80" height="69" as="geometry"/>
+                </mxCell>
+                <mxCell id="acr-label" value="Container Registry" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontStyle=1" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="1080" y="145" width="120" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="web-user" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Azure_Portal.svg;" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="1290" y="80" width="60" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="web-label" value="Web UI" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontStyle=1" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="1280" y="145" width="80" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="agent-user" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Person.svg;" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="1290" y="345" width="60" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="agent-label" value="Human Agent" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontStyle=1" parent="azure-cloud" vertex="1">
+                    <mxGeometry x="1270" y="410" width="100" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="flow1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#0078D4;endArrow=classic;endFill=1;" parent="azure-cloud" source="pstn-caller" target="acs-service" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="flow1-label" value="1. Voice Call" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;labelBackgroundColor=#E8F5FD;" parent="flow1" vertex="1" connectable="0">
+                    <mxGeometry x="-0.2" y="1" relative="1" as="geometry">
+                        <mxPoint x="10" y="-9" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#0078D4;endArrow=classic;endFill=1;" parent="azure-cloud" source="acs-service" target="eventgrid-service" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="flow2-label" value="2. IncomingCall Event" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;labelBackgroundColor=#E8F5FD;" parent="flow2" vertex="1" connectable="0">
+                    <mxGeometry x="-0.2" y="1" relative="1" as="geometry">
+                        <mxPoint x="5" y="-9" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#0078D4;endArrow=classic;endFill=1;" parent="azure-cloud" source="eventgrid-service" target="container-app" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="flow3-label" value="3. HTTP POST" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;labelBackgroundColor=#E8F5FD;" parent="flow3" vertex="1" connectable="0">
+                    <mxGeometry x="-0.2" y="1" relative="1" as="geometry">
+                        <mxPoint x="5" y="-9" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#0078D4;endArrow=classic;endFill=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.75;exitDx=0;exitDy=0;" parent="azure-cloud" source="container-app" target="acs-service" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="680" y="130" as="sourcePoint"/>
+                        <mxPoint x="370" y="130" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="620" y="130"/>
+                            <mxPoint x="620" y="200"/>
+                            <mxPoint x="300" y="200"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow4-label" value="4. WebSocket Audio Stream" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;labelBackgroundColor=#E8F5FD;" parent="flow4" vertex="1" connectable="0">
+                    <mxGeometry x="0.1" y="-2" relative="1" as="geometry">
+                        <mxPoint x="-30" y="-8" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#D83B01;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" parent="azure-cloud" source="container-app" target="openai-service" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="720" y="170" as="sourcePoint"/>
+                        <mxPoint x="320" y="340" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="720" y="270"/>
+                            <mxPoint x="320" y="270"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow5-label" value="5. Realtime API&#xa;(WebSocket)" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;labelBackgroundColor=#E8F5FD;" parent="flow5" vertex="1" connectable="0">
+                    <mxGeometry x="0.1" y="-2" relative="1" as="geometry">
+                        <mxPoint x="30" y="-15" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#D83B01;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="azure-cloud" source="container-app" target="search-service" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="720" y="170" as="sourcePoint"/>
+                        <mxPoint x="520" y="340" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="720" y="270"/>
+                            <mxPoint x="520" y="270"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow6-label" value="6. Search Query&#xa;(RAG)" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;labelBackgroundColor=#E8F5FD;" parent="flow6" vertex="1" connectable="0">
+                    <mxGeometry x="0.1" y="-2" relative="1" as="geometry">
+                        <mxPoint y="-15" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#D83B01;endArrow=classic;endFill=1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" parent="azure-cloud" source="container-app" target="cosmos-service" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="750" y="170" as="sourcePoint"/>
+                        <mxPoint x="920" y="340" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="740" y="270"/>
+                            <mxPoint x="920" y="270"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow7-label" value="7. Save Transcripts&#xa;&amp; Tickets" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;labelBackgroundColor=#E8F5FD;" parent="flow7" vertex="1" connectable="0">
+                    <mxGeometry x="0.1" y="-2" relative="1" as="geometry">
+                        <mxPoint x="10" y="-15" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#D83B01;endArrow=classic;endFill=1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" parent="azure-cloud" source="container-app" target="storage-service" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="760" y="170" as="sourcePoint"/>
+                        <mxPoint x="1100" y="360" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="740" y="270"/>
+                            <mxPoint x="1060" y="270"/>
+                            <mxPoint x="1060" y="360"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow8-label" value="8. Store Documents" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;labelBackgroundColor=#E8F5FD;" parent="flow8" vertex="1" connectable="0">
+                    <mxGeometry x="0.1" y="-2" relative="1" as="geometry">
+                        <mxPoint x="10" y="-8" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#107C10;endArrow=classic;endFill=1;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="azure-cloud" source="container-app" target="agent-user" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="780" y="90" as="sourcePoint"/>
+                        <mxPoint x="1290" y="375" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="820" y="90"/>
+                            <mxPoint x="820" y="375"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow9-label" value="9. Transfer Call" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;labelBackgroundColor=#E8F5FD;" parent="flow9" vertex="1" connectable="0">
+                    <mxGeometry x="0.1" y="-2" relative="1" as="geometry">
+                        <mxPoint x="-10" y="-8" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#107C10;endArrow=classic;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="azure-cloud" source="container-app" target="web-user" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="780" y="110" as="sourcePoint"/>
+                        <mxPoint x="1290" y="110" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow10-label" value="10. Live Transcripts" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;labelBackgroundColor=#E8F5FD;" parent="flow10" vertex="1" connectable="0">
+                    <mxGeometry x="0.1" y="-2" relative="1" as="geometry">
+                        <mxPoint x="-20" y="-8" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#5E5E5E;endArrow=classic;endFill=1;dashed=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="azure-cloud" source="container-app" target="appinsights-service" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="720" y="170" as="sourcePoint"/>
+                        <mxPoint x="300" y="600" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="720" y="500"/>
+                            <mxPoint x="300" y="500"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow11-label" value="11. Telemetry" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;labelBackgroundColor=#E8F5FD;" parent="flow11" vertex="1" connectable="0">
+                    <mxGeometry x="0.1" y="-2" relative="1" as="geometry">
+                        <mxPoint x="20" y="-8" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#5E5E5E;endArrow=classic;endFill=1;dashed=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="azure-cloud" source="container-app" target="loganalytics-service" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="720" y="170" as="sourcePoint"/>
+                        <mxPoint x="520" y="600" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="720" y="500"/>
+                            <mxPoint x="520" y="500"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow12-label" value="Logs" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;labelBackgroundColor=#E8F5FD;" parent="flow12" vertex="1" connectable="0">
+                    <mxGeometry x="0.1" y="-2" relative="1" as="geometry">
+                        <mxPoint y="-8" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#5E5E5E;endArrow=classic;endFill=1;dashed=1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="azure-cloud" source="container-app" target="identity-service" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="740" y="170" as="sourcePoint"/>
+                        <mxPoint x="940" y="600" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="740" y="500"/>
+                            <mxPoint x="940" y="500"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="flow13-label" value="RBAC Auth" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;labelBackgroundColor=#E8F5FD;" parent="flow13" vertex="1" connectable="0">
+                    <mxGeometry x="0.1" y="-2" relative="1" as="geometry">
+                        <mxPoint y="-8" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

@@ -378,6 +378,55 @@ class RTMiddleTier:
         caller_number = self.current_caller_number if self.current_caller_number else None
         await self.transcript_manager.add_entry(role, text, session_id, client_ws, caller_number)
 
+    # ═══════════════════════════════════════════════════════════════════════
+    # SPEECH RECOGNITION EVENT PROCESSING
+    # ═══════════════════════════════════════════════════════════════════════
+    async def process_recognize_completed_event(self, event_data: dict) -> None:
+        """
+        Process speech recognition completed event from ACS.
+
+        Captures human agent speech during silent observer mode for live transcript UI.
+        When AI is in silent observer mode (human agent is handling the call):
+        1. We receive speech recognition events from ACS
+        2. We identify if the speaker is the agent (vs customer)
+        3. We send agent transcript to connected web clients in real-time
+        4. Transcript is stored and displayed in the live UI
+
+        Args:
+            event_data: The event data from CloudEvent
+        """
+        call_id = event_data.get("callConnectionId", "unknown")
+        recognized_text = event_data.get("recognizedText", "")
+
+        # Only process if in silent observer mode (human agent active)
+        if self.is_silent_observer and self.human_agent_connected and recognized_text:
+            print(
+                f"AGENT_SPEECH: Captured agent text: {recognized_text[:100]}...")
+            logger.info(
+                f"AGENT_SPEECH: Captured agent speech - length: {len(recognized_text)}")
+
+            # Add to transcript using semantic method for agent speech
+            # This automatically broadcasts to all connected UI clients
+            await self.add_agent_transcript(recognized_text, None)
+
+            print(f"AGENT_SPEECH: Agent transcript stored and broadcast to UI clients")
+            logger.info(
+                f"AGENT_SPEECH: Agent transcript stored for call {call_id}")
+
+    async def process_recognize_failed_event(self, event_data: dict) -> None:
+        """
+        Process speech recognition failed event from ACS.
+
+        Args:
+            event_data: The event data from CloudEvent
+        """
+        call_id = event_data.get("callConnectionId", "unknown")
+        error_info = event_data.get("resultInformation", {})
+        print(
+            f"AGENT_SPEECH: Recognition failed for call {call_id}: {error_info}")
+        logger.warning(
+            f"AGENT_SPEECH: Speech recognition failed - {error_info}")
+
     async def _send_transcript_to_client(self, client_ws: Optional[web.WebSocketResponse], role: str, text: str, is_typing: bool = False):
         """
         Send transcript update to connected client(s) via WebSocket.

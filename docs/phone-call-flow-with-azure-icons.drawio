@@ -1,0 +1,289 @@
+<mxfile host="app.diagrams.net" modified="2025-10-18T00:00:00.000Z" agent="draw.io" version="22.0.0">
+  <diagram name="Runtime Component Interactions" id="runtime-interactions">
+    <mxGraphModel dx="1434" dy="844" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Title -->
+        <mxCell id="title" value="Real-Time Call Flow - Component Interactions During Active Call" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="300" y="20" width="800" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Customer -->
+        <mxCell id="customer" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Person.svg;" vertex="1" parent="1">
+          <mxGeometry x="80" y="150" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="customer-label" value="Customer&#xa;(PSTN)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="60" y="205" width="90" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- ACS -->
+        <mxCell id="acs" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Azure_Communication_Services.svg;" vertex="1" parent="1">
+          <mxGeometry x="240" y="140" width="68" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="acs-label" value="Azure&#xa;Communication&#xa;Services" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="224" y="213" width="100" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- Container App - Central Hub -->
+        <mxCell id="container-app-box" value="Azure Container App (app.py)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="400" y="80" width="560" height="280" as="geometry" />
+        </mxCell>
+        
+        <!-- WebSocket Handler -->
+        <mxCell id="ws-handler-box" value="WebSocket Handler&#xa;/realtime-acs&#xa;&#xa;• Receives audio&#xa;• Manages connection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;align=left;spacingLeft=10;fontStyle=1" vertex="1" parent="container-app-box">
+          <mxGeometry x="20" y="50" width="150" height="90" as="geometry" />
+        </mxCell>
+        
+        <!-- RTMiddleTier -->
+        <mxCell id="rtmt-box" value="RTMiddleTier&#xa;(rtmt.py)&#xa;&#xa;• Audio forwarding&#xa;• Tool orchestration&#xa;• Response handling" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;align=left;spacingLeft=10;fontStyle=1" vertex="1" parent="container-app-box">
+          <mxGeometry x="205" y="50" width="150" height="90" as="geometry" />
+        </mxCell>
+        
+        <!-- Tools Registry -->
+        <mxCell id="tools-box" value="AI Tools Registry&#xa;&#xa;• search()&#xa;• report_grounding()&#xa;• create_support_ticket()&#xa;• talk_to_human()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;align=left;spacingLeft=10;fontStyle=1" vertex="1" parent="container-app-box">
+          <mxGeometry x="390" y="50" width="150" height="90" as="geometry" />
+        </mxCell>
+        
+        <!-- Transcript Manager -->
+        <mxCell id="transcript-box" value="Transcript Manager&#xa;&#xa;• Capture conversation&#xa;• Broadcast to UI&#xa;• Store caller info" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=9;align=left;spacingLeft=10;fontStyle=1" vertex="1" parent="container-app-box">
+          <mxGeometry x="20" y="170" width="150" height="90" as="geometry" />
+        </mxCell>
+        
+        <!-- ACS Caller Module -->
+        <mxCell id="acs-caller-box" value="ACS Caller&#xa;(acs.py)&#xa;&#xa;• Call management&#xa;• Transfer operations&#xa;• Event processing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;align=left;spacingLeft=10;fontStyle=1" vertex="1" parent="container-app-box">
+          <mxGeometry x="205" y="170" width="150" height="90" as="geometry" />
+        </mxCell>
+        
+        <!-- Internal arrows -->
+        <mxCell id="arrow-ws-rtmt" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#6c8ebf;startArrow=classic;startFill=1;endArrow=classic;endFill=1;" edge="1" parent="container-app-box" source="ws-handler-box" target="rtmt-box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="arrow-rtmt-tools" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#6c8ebf;endArrow=classic;endFill=1;" edge="1" parent="container-app-box" source="rtmt-box" target="tools-box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="arrow-rtmt-transcript" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#6c8ebf;endArrow=classic;endFill=1;" edge="1" parent="container-app-box" source="rtmt-box" target="transcript-box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <!-- Arrow: Customer to ACS -->
+        <mxCell id="arrow-customer-acs" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#0078D4;startArrow=classic;startFill=1;endArrow=classic;endFill=1;" edge="1" parent="1" source="customer" target="acs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-customer-label" value="Voice Audio" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;labelBackgroundColor=#ffffff;fontStyle=1" vertex="1" connectable="0" parent="arrow-customer-acs">
+          <mxGeometry x="-0.15" y="1" relative="1" as="geometry">
+            <mxPoint y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- Arrow: ACS to Container App -->
+        <mxCell id="arrow-acs-container" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#0078D4;startArrow=classic;startFill=1;endArrow=classic;endFill=1;" edge="1" parent="1" source="acs" target="ws-handler-box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-acs-container-label" value="WebSocket&#xa;PCM Audio" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;labelBackgroundColor=#ffffff;fontStyle=1" vertex="1" connectable="0" parent="arrow-acs-container">
+          <mxGeometry x="-0.15" y="1" relative="1" as="geometry">
+            <mxPoint y="-16" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- External Services Section -->
+        <mxCell id="external-services" value="External Azure Services &amp; APIs" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=14;fontStyle=1;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="400" y="420" width="960" height="680" as="geometry" />
+        </mxCell>
+        
+        <!-- Row 1: Azure OpenAI -->
+        <mxCell id="openai-icon" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Azure_OpenAI.svg;" vertex="1" parent="external-services">
+          <mxGeometry x="40" y="50" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="openai-box" value="Azure OpenAI&#xa;Realtime API&#xa;&#xa;GPT-4o-realtime&#xa;&#xa;• Real-time voice processing&#xa;• Function calling&#xa;• Streaming responses&#xa;• Audio input/output" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;align=left;spacingLeft=10;fontStyle=1" vertex="1" parent="external-services">
+          <mxGeometry x="120" y="50" width="200" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="openai-note" value="MAIN AI ENGINE:&#xa;&#xa;1. Receives audio from customer&#xa;2. Transcribes speech&#xa;3. Understands intent&#xa;4. Decides to call tools&#xa;5. Generates AI response&#xa;6. Converts text to speech" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;align=left;spacingLeft=10;" vertex="1" parent="external-services">
+          <mxGeometry x="350" y="50" width="210" height="140" as="geometry" />
+        </mxCell>
+        
+        <!-- Row 2: AI Search -->
+        <mxCell id="search-icon" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Azure_Cognitive_Search.svg;" vertex="1" parent="external-services">
+          <mxGeometry x="40" y="230" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="search-box" value="Azure AI Search&#xa;&#xa;• Vector search&#xa;• Semantic ranking&#xa;• Product knowledge base&#xa;• Document retrieval" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;align=left;spacingLeft=10;fontStyle=1" vertex="1" parent="external-services">
+          <mxGeometry x="120" y="230" width="200" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="search-flow" value="RAG Flow:&#xa;&#xa;1. Customer: 'Tell me about&#xa;   unlimited data plans'&#xa;2. AI calls search() tool&#xa;3. Search returns relevant docs&#xa;4. AI formulates answer&#xa;5. AI calls report_grounding()&#xa;   to cite sources" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;align=left;spacingLeft=10;" vertex="1" parent="external-services">
+          <mxGeometry x="350" y="230" width="210" height="120" as="geometry" />
+        </mxCell>
+        
+        <!-- Row 3: Storage -->
+        <mxCell id="storage-icon" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Storage_Accounts.svg;" vertex="1" parent="external-services">
+          <mxGeometry x="40" y="390" width="60" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="storage-box" value="Azure Storage&#xa;&#xa;• Product PDFs&#xa;• Knowledge documents&#xa;• Embeddings source" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;align=left;spacingLeft=10;fontStyle=1" vertex="1" parent="external-services">
+          <mxGeometry x="120" y="390" width="200" height="90" as="geometry" />
+        </mxCell>
+        
+        <!-- Row 3: Cosmos DB -->
+        <mxCell id="cosmos-icon" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Azure_Cosmos_DB.svg;" vertex="1" parent="external-services">
+          <mxGeometry x="360" y="390" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="cosmos-box" value="Cosmos DB&#xa;&#xa;• Support tickets&#xa;• Call history&#xa;• Customer data" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;align=left;spacingLeft=10;fontStyle=1" vertex="1" parent="external-services">
+          <mxGeometry x="440" y="390" width="200" height="90" as="geometry" />
+        </mxCell>
+        
+        <!-- Row 4: External APIs -->
+        <mxCell id="api-icon" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/API_Management_Services.svg;" vertex="1" parent="external-services">
+          <mxGeometry x="40" y="520" width="65" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="api-box" value="External APIs&#xa;(Custom Integrations)&#xa;&#xa;• CRM systems&#xa;• User profile lookup&#xa;• Billing systems&#xa;• Order management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;align=left;spacingLeft=10;fontStyle=1" vertex="1" parent="external-services">
+          <mxGeometry x="120" y="520" width="200" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="api-example" value="Example:&#xa;&#xa;1. Customer calls from&#xa;   +974-XXXX-XXXX&#xa;2. AI extracts phone number&#xa;3. Calls external API:&#xa;   GET /api/customer/{phone}&#xa;4. Retrieves profile&#xa;5. Personalizes greeting" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;align=left;spacingLeft=10;" vertex="1" parent="external-services">
+          <mxGeometry x="350" y="520" width="210" height="120" as="geometry" />
+        </mxCell>
+        
+        <!-- Row 5: Agent Handover -->
+        <mxCell id="agent-icon" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Person.svg;" vertex="1" parent="external-services">
+          <mxGeometry x="695" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="agent-box" value="Human Agent&#xa;(Warm Transfer)&#xa;&#xa;• Agent phone number&#xa;• ACS call transfer&#xa;• Silent observer mode" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;align=left;spacingLeft=10;fontStyle=1" vertex="1" parent="external-services">
+          <mxGeometry x="620" y="110" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="agent-flow" value="Transfer Flow:&#xa;&#xa;1. Customer: 'I want to speak&#xa;   to a real person'&#xa;2. AI calls talk_to_human()&#xa;3. ACS initiates warm transfer&#xa;4. AI goes into silent mode&#xa;5. Agent joins 3-way call&#xa;6. AI captures agent speech" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;align=left;spacingLeft=10;" vertex="1" parent="external-services">
+          <mxGeometry x="620" y="230" width="200" height="120" as="geometry" />
+        </mxCell>
+        
+        <!-- Monitoring -->
+        <mxCell id="appinsights-icon" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Application_Insights.svg;" vertex="1" parent="external-services">
+          <mxGeometry x="695" y="390" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="monitoring-box" value="Monitoring&#xa;&#xa;• Application Insights&#xa;• Log Analytics&#xa;• Call metrics&#xa;• Performance tracking" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;align=left;spacingLeft=10;fontStyle=1" vertex="1" parent="external-services">
+          <mxGeometry x="620" y="450" width="200" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Web UI -->
+        <mxCell id="webui-icon" value="" style="sketch=0;aspect=fixed;html=1;points=[];align=center;image;fontSize=12;image=img/lib/mscae/Azure_Portal.svg;" vertex="1" parent="external-services">
+          <mxGeometry x="695" y="580" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="webui-box" value="Web UI&#xa;&#xa;• Live transcript display&#xa;• Caller number&#xa;• Real-time monitoring" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;align=left;spacingLeft=10;fontStyle=1" vertex="1" parent="external-services">
+          <mxGeometry x="620" y="580" width="200" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Arrows from Container App to Services -->
+        <mxCell id="arrow-to-openai" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#b85450;startArrow=classic;startFill=1;endArrow=classic;endFill=1;" edge="1" parent="1" source="rtmt-box" target="openai-box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-to-openai-label" value="1. Audio + Text&#xa;Bidirectional" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;labelBackgroundColor=#ffffff;fontStyle=1;fontColor=#b85450;" vertex="1" connectable="0" parent="arrow-to-openai">
+          <mxGeometry x="-0.15" y="1" relative="1" as="geometry">
+            <mxPoint x="-40" y="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        
+        <mxCell id="arrow-to-search" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#6c8ebf;endArrow=classic;endFill=1;" edge="1" parent="1" source="tools-box" target="search-box">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="940" y="175" />
+              <mxPoint x="940" y="400" />
+              <mxPoint x="620" y="400" />
+              <mxPoint x="620" y="690" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-to-search-label" value="2. search()&#xa;Query + Results" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;labelBackgroundColor=#ffffff;fontStyle=1;fontColor=#6c8ebf;" vertex="1" connectable="0" parent="arrow-to-search">
+          <mxGeometry x="-0.15" y="1" relative="1" as="geometry">
+            <mxPoint x="15" y="40" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        
+        <mxCell id="arrow-to-cosmos" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#6c8ebf;endArrow=classic;endFill=1;" edge="1" parent="1" source="tools-box" target="cosmos-box">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="940" y="175" />
+              <mxPoint x="940" y="855" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-to-cosmos-label" value="3. Save&#xa;Support Ticket" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;labelBackgroundColor=#ffffff;fontStyle=1;fontColor=#6c8ebf;" vertex="1" connectable="0" parent="arrow-to-cosmos">
+          <mxGeometry x="-0.15" y="1" relative="1" as="geometry">
+            <mxPoint x="15" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        
+        <mxCell id="arrow-to-api" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#9673a6;dashed=1;dashPattern=8 8;endArrow=classic;endFill=1;" edge="1" parent="1" source="tools-box" target="api-box">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="960" y="175" />
+              <mxPoint x="960" y="1000" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-to-api-label" value="4. Custom API&#xa;(Optional)" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;labelBackgroundColor=#ffffff;fontStyle=1;fontColor=#9673a6;" vertex="1" connectable="0" parent="arrow-to-api">
+          <mxGeometry x="-0.15" y="1" relative="1" as="geometry">
+            <mxPoint x="15" y="30" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        
+        <mxCell id="arrow-to-agent" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#d79b00;endArrow=classic;endFill=1;" edge="1" parent="1" source="acs-caller-box" target="agent-box">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="750" y="305" />
+              <mxPoint x="750" y="400" />
+              <mxPoint x="1120" y="400" />
+              <mxPoint x="1120" y="580" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-to-agent-label" value="5. Transfer Call&#xa;to Human" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;labelBackgroundColor=#ffffff;fontStyle=1;fontColor=#d79b00;" vertex="1" connectable="0" parent="arrow-to-agent">
+          <mxGeometry x="-0.15" y="1" relative="1" as="geometry">
+            <mxPoint x="15" y="20" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        
+        <mxCell id="arrow-to-webui" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#d6b656;dashed=1;dashPattern=8 8;endArrow=classic;endFill=1;" edge="1" parent="1" source="transcript-box" target="webui-box">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="380" y="305" />
+              <mxPoint x="380" y="1130" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-to-webui-label" value="6. Broadcast&#xa;Transcripts" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;labelBackgroundColor=#ffffff;fontStyle=1;fontColor=#d6b656;" vertex="1" connectable="0" parent="arrow-to-webui">
+          <mxGeometry x="-0.15" y="1" relative="1" as="geometry">
+            <mxPoint x="-35" y="-40" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- Conversation Example -->
+        <mxCell id="example-box" value="EXAMPLE CONVERSATION FLOW" style="swimlane;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;fontStyle=1;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="80" y="420" width="280" height="680" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="step1" value="1️⃣ Customer: 'Hello'&#xa;   → ACS forwards audio&#xa;   → OpenAI transcribes&#xa;   → AI responds: 'Hi! How can I help?'" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=9;align=left;spacingLeft=10;" vertex="1" parent="example-box">
+          <mxGeometry x="20" y="50" width="240" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="step2" value="2️⃣ Customer: 'Tell me about unlimited plans'&#xa;   → OpenAI understands intent&#xa;   → Calls search() tool&#xa;   → AI Search returns docs&#xa;   → AI formulates answer with sources" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=9;align=left;spacingLeft=10;" vertex="1" parent="example-box">
+          <mxGeometry x="20" y="135" width="240" height="90" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="step3" value="3️⃣ Customer: 'What's my current balance?'&#xa;   → OpenAI extracts phone number&#xa;   → Calls custom API (if configured)&#xa;   → GET /api/billing/{phone}&#xa;   → Returns balance&#xa;   → AI responds with amount" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=9;align=left;spacingLeft=10;" vertex="1" parent="example-box">
+          <mxGeometry x="20" y="240" width="240" height="100" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="step4" value="4️⃣ Customer: 'I have a billing issue'&#xa;   → OpenAI creates support ticket&#xa;   → Calls create_support_ticket()&#xa;   → Saves to Cosmos DB&#xa;   → AI confirms: 'Ticket #12345 created'" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=9;align=left;spacingLeft=10;" vertex="1" parent="example-box">
+          <mxGeometry x="20" y="355" width="240" height="90" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="step5" value="5️⃣ Customer: 'I want to speak to someone'&#xa;   → OpenAI calls talk_to_human()&#xa;   → ACS transfers call to agent&#xa;   → AI goes silent (observer mode)&#xa;   → Human agent joins&#xa;   → Agent handles conversation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=9;align=left;spacingLeft=10;" vertex="1" parent="example-box">
+          <mxGeometry x="20" y="460" width="240" height="100" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="step6" value="6️⃣ Throughout the call:&#xa;   → Transcript Manager captures all&#xa;   → Broadcasts to Web UI in real-time&#xa;   → Shows caller number&#xa;   → Logs to Application Insights&#xa;   → Stores in Cosmos DB" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=9;align=left;spacingLeft=10;" vertex="1" parent="example-box">
+          <mxGeometry x="20" y="575" width="240" height="90" as="geometry" />
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

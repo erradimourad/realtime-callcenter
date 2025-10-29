@@ -6,10 +6,13 @@ WebSocket media streaming (pcm‑24 kHz, unmixed).
 """
 
 import os
+import re
+import logging
 import time
 from datetime import datetime
 from aiohttp import web
 from azure.core.messaging import CloudEvent
+from azure.eventgrid import EventGridEvent, SystemEventNames
 from azure.communication.callautomation.aio import CallAutomationClient
 from azure.communication.callautomation import (
     PhoneNumberIdentifier,
@@ -19,6 +22,8 @@ from azure.communication.callautomation import (
     MediaStreamingAudioChannelType,
     AudioFormat,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class AcsCaller:
@@ -503,3 +508,155 @@ class AcsCaller:
             print(f"ACS_TTS: Failed to play message - {e}")
             import traceback
             print(f"ACS_TTS: Traceback: {traceback.format_exc()}")
+
+    # ------------------------------------------------------------------ #
+    # Event Processing Methods
+    # ------------------------------------------------------------------ #
+    async def process_incoming_call_event(self, event_data: dict, callback_url: str, get_profile_func) -> str:
+        """
+        Process an incoming call event and answer the call.
+
+        Args:
+            event_data: The event data from Event Grid
+            callback_url: The callback URL for ACS events
+            get_profile_func: Function to get customer profile by phone number
+
+        Returns:
+            The call connection ID
+        """
+        print(f"\n{'='*80}")
+        print(f"CALL_EVENT: [DEBUG] IncomingCall Event Received")
+        print(f"{'='*80}")
+        print(f"CALL_EVENT: [DEBUG] Event Data: {event_data}")
+        print(f"{'='*80}\n")
+
+        # Extract caller ID
+        digits = re.sub(r"\D", "", event_data["from"]["rawId"])[-8:]
+        caller_id = f"+974{digits}"
+        print(f"CALL_TRACKING: Caller ID: {caller_id}")
+        logger.info(f"CALL_TRACKING: Caller ID: {caller_id}")
+
+        # Store caller number for transcript display
+        if hasattr(self, '_rtmt_instance') and self._rtmt_instance:
+            self._rtmt_instance.current_caller_number = caller_id
+
+        # Handle incoming call
+        call_connection_id = await self.handle_incoming_call(event_data, callback_url)
+
+        print(f"\n{'='*80}")
+        print(f"CALL_EVENT: [DEBUG] handle_incoming_call Returned")
+        print(f"{'='*80}")
+        print(
+            f"CALL_EVENT: [DEBUG] Call Connection ID returned: {call_connection_id}")
+        print(f"{'='*80}\n")
+
+        # Store the call connection ID for tools to access
+        if hasattr(self, '_rtmt_instance') and self._rtmt_instance:
+            self._rtmt_instance.current_call_connection_id = call_connection_id
+            print(
+                f"CALL_EVENT: [DEBUG] RTMT current_call_connection_id: {self._rtmt_instance.current_call_connection_id}")
+            logger.info(
+                f"CALL_TRACKING: NEW CALL - Set current call connection ID: {call_connection_id}")
+
+        return call_connection_id
+
+    async def process_call_connected_event(self, event_data: dict) -> None:
+        """
+        Process a call connected event.
+
+        Args:
+            event_data: The event data from CloudEvent
+        """
+        call_id = event_data["callConnectionId"]
+
+        print(f"\n{'='*80}")
+        print(f"CALL_EVENT: [DEBUG] CallConnected Event Received")
+        print(f"{'='*80}")
+        print(f"CALL_EVENT: [DEBUG] Call Connection ID: {call_id}")
+        print(f"CALL_EVENT: [DEBUG] Event Data: {event_data}")
+        print(f"{'='*80}\n")
+
+        # Update the current call connection ID
+        if hasattr(self, '_rtmt_instance') and self._rtmt_instance:
+            rtmt = self._rtmt_instance
+            print(
+                f"CALL_EVENT: [DEBUG] Previous RTMT Call ID: {rtmt.current_call_connection_id}")
+            rtmt.current_call_connection_id = call_id
+            print(
+                f"CALL_EVENT: [DEBUG] New RTMT current_call_connection_id: {rtmt.current_call_connection_id}")
+            logger.info(
+                f"CALL_TRACKING: Updated RTMT current call ID to: {call_id}")
+
+    async def process_call_disconnected_event(self, event_data: dict) -> None:
+        """
+        Process a call disconnected event.
+
+        Args:
+            event_data: The event data from CloudEvent
+        """
+        call_id = event_data.get("callConnectionId", "unknown")
+        print(f"CALL_TRACKING: Call disconnected - ID: {call_id}")
+        logger.info(f"CALL_TRACKING: Call disconnected - ID: {call_id}")
+
+        # Clear the current call connection ID if this was the active call
+        if hasattr(self, '_rtmt_instance') and self._rtmt_instance:
+            rtmt = self._rtmt_instance
+
+            if rtmt.current_call_connection_id == call_id:
+                rtmt.current_call_connection_id = None
+                rtmt.current_caller_number = None
+
+                # Clear transfer tracking for this call
+                if hasattr(rtmt, '_transferred_calls') and call_id in rtmt._transferred_calls:
+                    rtmt._transferred_calls.discard(call_id)
+                    print(
+                        f"CALL_TRACKING: Cleared transfer tracking for call {call_id}")
+                    logger.info(
+                        f"CALL_TRACKING: Cleared transfer tracking for call {call_id}")
+
+                # Reset silent observer flags when call disconnects
+                if rtmt.is_silent_observer:
+                    print(
+                        f"CALL_TRACKING: Resetting silent observer mode flags from call disconnect")
+                    logger.info(
+                        f"CALL_TRACKING: Resetting silent observer mode flags from call disconnect")
+                    rtmt.is_silent_observer = False
+                    rtmt.human_agent_connected = False
+                    rtmt.can_resume_conversation = False
+
+                print(f"CALL_TRACKING: Cleared current call ID and reset state")
+                logger.info(
+                    f"CALL_TRACKING: Cleared current call ID and reset state")
+            else:
+                print(
+                    f"CALL_TRACKING: Not clearing call ID - disconnected call {call_id} does not match current {rtmt.current_call_connection_id}")
+                logger.info(
+                    f"CALL_TRACKING: Not clearing call ID - disconnected call {call_id} does not match current {rtmt.current_call_connection_id}")
+
+    async def process_call_transfer_failed_event(self, event_data: dict) -> None:
+        """
+        Process a call transfer failed event.
+
+        Args:
+            event_data: The event data from CloudEvent
+        """
+        call_id = event_data.get("callConnectionId", "unknown")
+        transfer_error = event_data.get("resultInformation", {})
+        print(
+            f"CALL_TRACKING: Call transfer failed - ID: {call_id}, Error: {transfer_error}")
+        logger.error(
+            f"CALL_TRACKING: Call transfer failed - ID: {call_id}, Error: {transfer_error}")
+
+    async def process_call_transfer_accepted_event(self, event_data: dict) -> None:
+        """
+        Process a call transfer accepted event.
+
+        Args:
+            event_data: The event data from CloudEvent
+        """
+        call_id = event_data.get("callConnectionId", "unknown")
+        print(f"CALL_TRACKING: Call transfer accepted - ID: {call_id}")
+        logger.info(f"CALL_TRACKING: Call transfer accepted - ID: {call_id}")
+        print(f"CALL_TRACKING: Transfer successful - call may be handed off")
+        logger.info(
+            f"CALL_TRACKING: Transfer successful - call may be handed off")
